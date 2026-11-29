@@ -41,6 +41,14 @@ body {
 
 .sprite { display: none; }
 
+/* Atribut `hidden` WAJIB menang.
+   Aturan bawaan browser untuk [hidden] berasal dari stylesheet UA yang
+   prioritasnya lebih rendah daripada stylesheet kita, sehingga elemen dengan
+   `display: flex` (banner update, progress bar) akan tetap tampil walau
+   punya atribut `hidden`. Deklarasi !important ini mengembalikan perilaku
+   yang diharapkan. */
+[hidden] { display: none !important; }
+
 .icon {
   width: 16px;
   height: 16px;
