@@ -11,9 +11,10 @@ Situs yang didukung saat ini:
 | Komiku (komiku.org) | `komiku` | `img.ww[data-src]` + nomor di `id` |
 | Komikindo (komikindo.ch) | `komikindo` | `.chapter-image` + path `/media/<id>/chapter-<n>/` |
 | Shinigami (shinigami.to / *.shinigami.mx) | `shinigami` | REST API `chapter/detail` |
+| VoraToon (voratoon.co / 13.voratoon.com) | `voratoon` | `img` path `/wp-content/img/` + nomor dari `alt` |
 | Situs lain | `generic` | fallback otomatis (scan DOM) |
 
-**Adapter khusus** (empat situs pertama) memberi hasil presisi: urutan dan
+**Adapter khusus** (lima situs pertama) memberi hasil presisi: urutan dan
 jumlah halaman dijamin sesuai sumbernya.
 
 **Adapter umum** (`generic`) berlaku untuk semua situs lain: memindai seluruh
@@ -155,6 +156,7 @@ chapter2pdf/
 │       ├── komiku.js
 │       ├── komikindo.js       path /media/ + data-fallbacks
 │       ├── shinigami.js       berbasis API (SPA, tanpa DOM gambar)
+│       ├── voratoon.js        img /wp-content/img/ + nomor dari alt
 │       └── generic.js          fallback, didaftarkan paling akhir
 │
 ├── offscreen/                  tempat jsPDF & canvas berjalan
@@ -248,6 +250,7 @@ export const CONTENT_FILES = [
   "content/adapters/komiku.js",
   "content/adapters/komikindo.js",
   "content/adapters/shinigami.js",
+  "content/adapters/voratoon.js",
   "content/adapters/namasitus.js",   // ← tambahkan di sini
   "content/adapters/generic.js",     // generic harus tetap paling akhir
   "content/main.js",                 // main harus paling akhir
@@ -367,6 +370,24 @@ scan mulai gagal:
   semua `shinigami.to|gg|mx|io` supaya tahan pindah domain.
 - Halaman pertama biasanya **halaman kredit grup scanlation** (800×600) — itu
   bagian resmi chapter, jadi ikut disertakan.
+
+**VoraToon** — `content/adapters/voratoon.js`
+- Next.js, server-rendered: gambar chapter sudah ada di HTML, tanpa API terpisah.
+- Filter utama: path gambar `/wp-content/img/<huruf>/<judul>/<chapter>-<hash>/`.
+  Cover series (`cvr.voratoon.id`), badge, dan ikon tidak memakai path ini.
+- Nomor halaman tersedia **di dua tempat** dan konsisten:
+  - atribut `alt`: `"Chapter 119 page 7"`
+  - awalan nama file: `007-<hash>.jpg`
+  Adapter memakai `alt` lebih dulu, lalu nama file sebagai cadangan.
+- **CDN `cdn.voratoon.com` mewajibkan Referer** (tanpa itu balasannya 403).
+  Fetch dari konteks halaman sudah benar; kalau gagal, jalur background
+  menyuntik Referer via DNR. Tidak ada konfigurasi khusus di adapter.
+- **Tiga domain berbeda peran:**
+  - `voratoon.co` / `13.voratoon.com` → reader (di sinilah chapter dibaca)
+  - `voratoon.id` → **halaman gerbang** berisi pilihan domain & panduan VPN/DNS,
+    tidak punya gambar chapter. Adapter mengembalikan `isChapterPage: false`
+    untuk halaman ini, jadi popup memberi tahu user untuk membuka chapter dulu.
+- `isChapterPage` hanya menerima path `/series/<judul>/chapter/<n>`.
 
 **Semua situs** — kalau struktur berubah total, `generic.js` biasanya tetap
 menemukan gambar lewat scan DOM, hanya mungkin urutannya kurang tepat.

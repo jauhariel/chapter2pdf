@@ -15,6 +15,7 @@ export const CONTENT_FILES = [
   "content/adapters/komiku.js",
   "content/adapters/komikindo.js",
   "content/adapters/shinigami.js",
+  "content/adapters/voratoon.js",
   "content/adapters/generic.js",
   "content/main.js",
 ];

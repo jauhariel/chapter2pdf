@@ -21,6 +21,7 @@ di situs:
 | **Komiku** (komiku.org) | atribut `data-src` + nomor halaman di `id` | 17/17 halaman |
 | **Shinigami** (shinigami.to, *.shinigami.mx) | REST API resmi situs | 10/10 halaman |
 | **Komikindo** (komikindo.ch) | path `/media/…/chapter-…/` + `data-fallbacks` | 19/19 halaman |
+| **VoraToon** (voratoon.co) | `img` path `/wp-content/img/` + nomor dari `alt` | 23/23 halaman |
 | **Doujindesu** | config pembaca `ts_reader` | akurat |
 
 Situs yang belum punya adapter **tetap bisa dipakai** lewat adapter umum:
