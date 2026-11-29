@@ -67,7 +67,7 @@ Lalu di `chrome://extensions` → **Load unpacked** → pilih folder
 Extension ini **bisa memberi tahu sendiri** kalau ada versi baru.
 
 **Cara tahu ada versi baru.** Buka popup — di kanan atas ada nomor versi yang
-sedang terpasang (mis. `v1.1.0`):
+sedang terpasang (mis. `v1.2.0`):
 
 - Ada versi baru → muncul banner hijau **"Versi X.Y.Z tersedia"** dengan tombol
   **Unduh** yang langsung membuka halaman Releases terbaru.
@@ -604,10 +604,10 @@ Versi diambil otomatis dari `manifest.json`. Sebelum rilis:
 3. Uji zip-nya: ekstrak ke folder kosong, lalu **Load unpacked** ke Chrome.
 4. Buat tag dan rilis di GitHub, upload zip dari `dist/` sebagai aset:
    ```bash
-   git tag v1.1.0
-   git push origin v1.1.0
-   gh release create v1.1.0 dist/chapter2pdf-v1.1.0.zip \
-     --title "v1.1.0" --notes "Ringkasan perubahan."
+   git tag v1.2.0
+   git push origin v1.2.0
+   gh release create v1.2.0 dist/chapter2pdf-v1.2.0.zip \
+     --title "v1.2.0" --notes "Ringkasan perubahan."
    ```
 
 Catatan teknis: script memakai `scripts/_zip_build.py` (Python `zipfile`)
