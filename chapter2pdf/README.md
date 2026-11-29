@@ -1,5 +1,7 @@
 # Chapter2PDF — Komik ke PDF
 
+> 🇬🇧 [English version](README.en.md)
+
 Extension Chrome (Manifest V3) untuk mengambil semua gambar satu chapter dari
 berbagai situs komik, lalu menggabungkannya menjadi satu file PDF.
 

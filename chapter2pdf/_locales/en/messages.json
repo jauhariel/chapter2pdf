@@ -1,0 +1,289 @@
+{
+  "extName": {
+    "message": "Chapter2PDF — Comic to PDF",
+    "description": "Extension name shown in Chrome"
+  },
+  "extDescription": {
+    "message": "Save a comic chapter as a PDF. Dedicated adapters for Komiku, Komikindo, VoraToon, Shinigami, Doujindesu; other sites via auto-scan.",
+    "description": "Short description for Chrome Web Store / extension page"
+  },
+  "actionTitle": {
+    "message": "Save this chapter as a PDF"
+  },
+  "checkUpdate": {
+    "message": "Check for updates"
+  },
+  "updateAvailable": {
+    "message": "Version $VERSION$ available",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "updateCta": {
+    "message": "Download"
+  },
+  "detecting": {
+    "message": "Checking"
+  },
+  "detectingMeta": {
+    "message": "Detecting the site in the active tab."
+  },
+  "notWebPage": {
+    "message": "Not a web page"
+  },
+  "notWebPageMeta": {
+    "message": "Open a comic chapter page first."
+  },
+  "unrecognized": {
+    "message": "Unrecognized"
+  },
+  "unrecognizedMeta": {
+    "message": "Adapter is not responding."
+  },
+  "notChapterPageMeta": {
+    "message": "This is not a chapter page. Open a chapter first."
+  },
+  "adapterReady": {
+    "message": "Dedicated adapter ready."
+  },
+  "genericSite": {
+    "message": "Generic site"
+  },
+  "genericSiteMeta": {
+    "message": "Using automatic DOM scanning."
+  },
+  "detectFailedMeta": {
+    "message": "Failed to inspect the page."
+  },
+  "scanPage": {
+    "message": "Scan page"
+  },
+  "savePdf": {
+    "message": "Save as PDF"
+  },
+  "scanning": {
+    "message": "Scanning page…"
+  },
+  "tabNotWeb": {
+    "message": "This tab is not a web page."
+  },
+  "scanFailed": {
+    "message": "Scan failed"
+  },
+  "nothingFound": {
+    "message": "No images found. Make sure this is a chapter page and the images have loaded."
+  },
+  "pagesReady": {
+    "message": "$COUNT$ pages ready to save.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "pagesPartial": {
+    "message": "$GOT$ of $EXPECTED$ pages detected. Try scanning again with lazy-load enabled.",
+    "placeholders": {
+      "got": {
+        "content": "$1"
+      },
+      "expected": {
+        "content": "$2"
+      }
+    }
+  },
+  "idleHint": {
+    "message": "Open a chapter page, then click Scan."
+  },
+  "fetchingPages": {
+    "message": "Fetching images $DONE$/$TOTAL$…",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "ofPages": {
+    "message": "of $TOTAL$ pages",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
+  },
+  "buildingPdf": {
+    "message": "Building PDF from $COUNT$ images…",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "buildingPdfShort": {
+    "message": "building PDF"
+  },
+  "doneShort": {
+    "message": "done"
+  },
+  "allFetchFailed": {
+    "message": "All images failed to download."
+  },
+  "pdfFailed": {
+    "message": "Failed to create PDF"
+  },
+  "saved": {
+    "message": "Saved $FILENAME$$SIZE$.",
+    "placeholders": {
+      "filename": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "savedWithFailures": {
+    "message": "Saved $FILENAME$$SIZE$, but $COUNT$ pages failed: $PAGES$.",
+    "placeholders": {
+      "filename": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      },
+      "count": {
+        "content": "$3"
+      },
+      "pages": {
+        "content": "$4"
+      }
+    }
+  },
+  "optLazyLoad": {
+    "message": "Auto lazy-load"
+  },
+  "optNaturalOrder": {
+    "message": "Order by position"
+  },
+  "qualityLabel": {
+    "message": "PDF quality"
+  },
+  "qualityOriginal": {
+    "message": "Original — full resolution"
+  },
+  "qualityHigh": {
+    "message": "High — max 1600px, 90%"
+  },
+  "qualityBalanced": {
+    "message": "Balanced — max 1200px, 80%"
+  },
+  "qualityCompact": {
+    "message": "Compact — max 900px, 70%"
+  },
+  "reportButton": {
+    "message": "Report a problem"
+  },
+  "reportHint": {
+    "message": "Errors, missing images, or unsupported site"
+  },
+  "issueTitleScan": {
+    "message": "[Bug] Scan failed on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueTitlePdf": {
+    "message": "[Bug] PDF creation failed on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueTitleGeneric": {
+    "message": "[Bug] Problem on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueTitleNoSite": {
+    "message": "[Bug] Chapter2PDF problem"
+  },
+  "issueWhatHappened": {
+    "message": "## What happened"
+  },
+  "issueWhatHint": {
+    "message": "<!-- Describe what you expected and what actually happened. -->"
+  },
+  "issueSteps": {
+    "message": "## Steps to reproduce"
+  },
+  "issueStep1": {
+    "message": "1. Open a chapter page"
+  },
+  "issueStep2": {
+    "message": "2. Click the Chapter2PDF icon"
+  },
+  "issueStep3": {
+    "message": "3. Click Scan page / Save as PDF"
+  },
+  "issueStep4": {
+    "message": "4. …"
+  },
+  "issueDiag": {
+    "message": "## Automatic diagnostics"
+  },
+  "issueFieldVersion": {
+    "message": "Version"
+  },
+  "issueFieldBrowser": {
+    "message": "Browser"
+  },
+  "issueFieldSite": {
+    "message": "Site"
+  },
+  "issueFieldAdapter": {
+    "message": "Detected"
+  },
+  "issueFieldPageType": {
+    "message": "Page"
+  },
+  "issueFieldScan": {
+    "message": "Scan result"
+  },
+  "issueFieldError": {
+    "message": "Error message"
+  },
+  "issueNoAdapter": {
+    "message": "no adapter"
+  },
+  "issueIsChapter": {
+    "message": "chapter page"
+  },
+  "issueNotChapter": {
+    "message": "NOT a chapter page"
+  },
+  "issuePagesUnit": {
+    "message": "pages"
+  },
+  "issueShouldBe": {
+    "message": "(expected $N$)",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueScreenshotHint": {
+    "message": "<!-- A screenshot of the popup helps a lot. Paste it here if you have one. -->"
+  }
+}

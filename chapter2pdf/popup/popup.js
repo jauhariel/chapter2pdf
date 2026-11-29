@@ -4,6 +4,7 @@ import { CONTENT_FILES } from "../shared/sites.js";
 import { sleep } from "../shared/util.js";
 import { checkForUpdate } from "../shared/update-check.js";
 import { buildIssueDraft } from "../shared/report.js";
+import { t, applyI18n } from "../shared/i18n.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -116,14 +117,14 @@ async function ensureContentScript(tabId) {
 
 /** Deteksi adapter saat popup dibuka (tanpa scan). */
 async function detectSite() {
-  setSite("Memeriksa", "busy", "Mendeteksi situs pada tab aktif.");
+  setSite(t("detecting"), "busy", t("detectingMeta"));
   try {
     const tab = await getActiveTab();
     lastRun.mode = "detect";
     lastRun.pageUrl = tab && tab.url ? tab.url : null;
 
     if (!tab || !/^https?:/i.test(tab.url || "")) {
-      setSite("Bukan halaman web", "unknown", "Buka halaman chapter komik terlebih dahulu.");
+      setSite(t("notWebPage"), "unknown", t("notWebPageMeta"));
       return;
     }
 
@@ -131,7 +132,7 @@ async function detectSite() {
     const info = await sendToTab(tab.id, { type: "SITE_INFO" });
 
     if (!info || !info.ok) {
-      setSite("Tidak dikenali", "unknown", "Adapter tidak merespons.");
+      setSite(t("unrecognized"), "unknown", t("unrecognizedMeta"));
       return;
     }
 
@@ -140,17 +141,17 @@ async function detectSite() {
     lastRun.isChapterPage = info.isChapterPage !== false;
 
     if (info.isChapterPage === false) {
-      setSite(`${info.siteLabel}`, "unknown", "Ini bukan halaman chapter. Buka chapter-nya dulu.");
+      setSite(`${info.siteLabel}`, "unknown", t("notChapterPageMeta"));
       return;
     }
 
     if (info.site && info.site !== "generic") {
-      setSite(info.siteLabel, "known", "Adapter khusus siap dipakai.");
+      setSite(info.siteLabel, "known", t("adapterReady"));
     } else {
-      setSite("Situs umum", "unknown", "Memakai scan DOM otomatis.");
+      setSite(t("genericSite"), "unknown", t("genericSiteMeta"));
     }
   } catch {
-    setSite("Tidak dikenali", "unknown", "Gagal memeriksa halaman.");
+    setSite(t("unrecognized"), "unknown", t("detectFailedMeta"));
   }
 }
 
@@ -172,12 +173,12 @@ scanBtn.addEventListener("click", async () => {
 
     if (!tab || !/^https?:/i.test(tab.url || "")) {
       lastRun.error = "Tab bukan halaman web";
-      setStatus("Tab ini bukan halaman web.", "error");
+      setStatus(t("tabNotWeb"), "error");
       return;
     }
     lastRun.pageUrl = tab.url;
 
-    setStatus("Memindai halaman…", "busy");
+    setStatus(t("scanning"), "busy");
     const payload = {
       type: "SCAN_IMAGES",
       autoScroll: autoScrollEl.checked,
@@ -194,7 +195,7 @@ scanBtn.addEventListener("click", async () => {
       res = await sendToTab(tab.id, payload);
     }
 
-    if (!res || !res.ok) throw new Error((res && res.error) || "Scan gagal");
+    if (!res || !res.ok) throw new Error((res && res.error) || t("scanFailed"));
 
     scanned = res.urls || [];
     scannedSite = res.site || null;
@@ -209,18 +210,15 @@ scanBtn.addEventListener("click", async () => {
 
     if (scanned.length === 0) {
       lastRun.error = "Tidak ada gambar ditemukan";
-      setStatus("Tidak ada gambar ditemukan. Pastikan ini halaman chapter dan gambarnya sudah termuat.", "error");
+      setStatus(t("nothingFound"), "error");
       return;
     }
 
     if (res.expected && scanned.length < res.expected) {
       lastRun.error = `Hanya ${scanned.length} dari ${res.expected} halaman terdeteksi`;
-      setStatus(
-        `${scanned.length} dari ${res.expected} halaman terdeteksi. Coba scan ulang dengan lazy-load aktif.`,
-        "error"
-      );
+      setStatus(t("pagesPartial", [String(scanned.length), String(res.expected)]), "error");
     } else {
-      setStatus(`${scanned.length} halaman siap disimpan.`, "ok");
+      setStatus(t("pagesReady", [String(scanned.length)]), "ok");
     }
 
     downloadBtn.disabled = false;
@@ -245,8 +243,8 @@ downloadBtn.addEventListener("click", async () => {
     lastRun.pageUrl = tab.url;
     const title = buildTitle(tab.title, scannedSite);
 
-    setStatus(`Mengambil gambar 0/${scanned.length}…`, "busy");
-    setProgress(0, scanned.length, "dari " + scanned.length + " halaman");
+    setStatus(t("fetchingPages", ["0", String(scanned.length)]), "busy");
+    setProgress(0, scanned.length, t("ofPages", [String(scanned.length)]));
 
     // Prioritas: fetch dari konteks halaman (referer & cookie benar),
     // fallback ke service worker yang menyuntik header Referer via DNR.
@@ -290,13 +288,13 @@ downloadBtn.addEventListener("click", async () => {
       if (dataUrl) images.push(dataUrl);
       else failed.push(i + 1);
 
-      setProgress(i + 1, scanned.length, "dari " + scanned.length + " halaman");
+      setProgress(i + 1, scanned.length, t("ofPages", [String(scanned.length)]));
     }
 
-    if (images.length === 0) throw new Error("Semua gambar gagal diambil.");
+    if (images.length === 0) throw new Error(t("allFetchFailed"));
 
-    setStatus(`Menyusun PDF dari ${images.length} gambar…`, "busy");
-    setProgress(100, 100, "menyusun PDF");
+    setStatus(t("buildingPdf", [String(images.length)]), "busy");
+    setProgress(100, 100, t("buildingPdfShort"));
 
     const resp = await chrome.runtime.sendMessage({
       type: "BUILD_PDF",
@@ -304,17 +302,17 @@ downloadBtn.addEventListener("click", async () => {
       title,
       quality: qualityEl.value,
     });
-    if (!resp || !resp.ok) throw new Error((resp && resp.error) || "Gagal membuat PDF");
+    if (!resp || !resp.ok) throw new Error((resp && resp.error) || t("pdfFailed"));
 
-    setProgress(100, 100, "selesai");
+    setProgress(100, 100, t("doneShort"));
     const size = resp.sizeBytes ? ` · ${(resp.sizeBytes / 1048576).toFixed(1)} MB` : "";
     if (failed.length) {
       setStatus(
-        `Tersimpan ${resp.filename}${size}, tapi ${failed.length} halaman gagal: ${failed.join(", ")}.`,
+        t("savedWithFailures", [resp.filename, size, String(failed.length), failed.join(", ")]),
         "error"
       );
     } else {
-      setStatus(`Tersimpan ${resp.filename}${size}.`, "ok");
+      setStatus(t("saved", [resp.filename, size]), "ok");
     }
     scanned = [];
     downloadBtn.disabled = true;
@@ -372,9 +370,9 @@ async function refreshUpdateStatus({ force = false } = {}) {
     versionEl.disabled = false;
 
     if (res.status === "update") {
-      updateTextEl.textContent = `Versi ${res.latest} tersedia`;
+      updateTextEl.textContent = t("updateAvailable", [res.latest]);
       updateBanner.hidden = false;
-      versionEl.title = `v${res.current} — versi ${res.latest} tersedia`;
+      versionEl.title = `v${res.current} — ${t("updateAvailable", [res.latest])}`;
     } else if (res.status === "latest") {
       updateBanner.hidden = true;
       versionEl.title = `v${res.current} — versi terbaru`;
@@ -385,7 +383,7 @@ async function refreshUpdateStatus({ force = false } = {}) {
     }
   } catch {
     versionEl.disabled = false;
-    versionEl.title = "Gagal memeriksa update";
+    versionEl.title = t("detectFailedMeta");
   }
 }
 
@@ -413,6 +411,9 @@ reportBtn.addEventListener("click", () => {
 
   chrome.tabs.create({ url: draft.url });
 });
+
+// Terapkan terjemahan ke seluruh UI lebih dulu, baru isi nilai dinamis.
+applyI18n(document);
 
 showVersion();
 detectSite();

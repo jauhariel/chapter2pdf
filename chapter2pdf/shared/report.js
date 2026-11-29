@@ -11,6 +11,8 @@
 //  - Pengguna melihat pratinjau sebelum membuka GitHub — tidak ada yang
 //    terkirim otomatis.
 
+import { t } from "./i18n.js";
+
 const REPO = "jauhariel/chapter2pdf";
 const ISSUE_URL = `https://github.com/${REPO}/issues/new`;
 
@@ -36,44 +38,60 @@ export function buildIssueDraft(ctx = {}) {
   const chromeVer = /Chrome\/([\d.]+)/.exec(ua);
   const os = detectOS(ua);
 
-  // Judul: ringkas dan menyebut situs supaya mudah ditelusuri
-  const sitePart = ctx.siteLabel && ctx.siteLabel !== "Umum" ? ` di ${ctx.siteLabel}` : "";
-  const what = ctx.mode === "download" ? "Gagal membuat PDF" : ctx.mode === "scan" ? "Scan gagal" : "Masalah";
-  const title = `[Bug] ${what}${sitePart}`;
+  // Judul: ringkas dan menyebut situs supaya mudah ditelusuri.
+  // Contoh: "[Bug] Scan gagal di Komiku" / "[Bug] Scan failed on Komiku"
+  const site = ctx.siteLabel && ctx.siteLabel !== t("genericSite") ? ctx.siteLabel : null;
+  let title;
+  if (!site) {
+    title = t("issueTitleNoSite");
+  } else {
+    const key =
+      ctx.mode === "download" ? "issueTitlePdf"
+      : ctx.mode === "scan" ? "issueTitleScan"
+      : "issueTitleGeneric";
+    title = t(key, [site]);
+  }
 
   const lines = [];
-  lines.push("## Apa yang terjadi");
+  lines.push(t("issueWhatHappened"));
   lines.push("");
-  lines.push("<!-- Jelaskan di sini: apa yang kamu harapkan, dan apa yang terjadi. -->");
+  lines.push(t("issueWhatHint"));
   lines.push("");
-  lines.push("## Langkah mengulang");
+  lines.push(t("issueSteps"));
   lines.push("");
-  lines.push("1. Buka halaman chapter");
-  lines.push("2. Klik ikon Chapter2PDF");
-  lines.push("3. Klik Scan halaman / Simpan sebagai PDF");
-  lines.push("4. …");
+  lines.push(t("issueStep1"));
+  lines.push(t("issueStep2"));
+  lines.push(t("issueStep3"));
+  lines.push(t("issueStep4"));
   lines.push("");
-  lines.push("## Diagnostik otomatis");
+  lines.push(t("issueDiag"));
   lines.push("");
   lines.push("```");
-  lines.push(`Chapter2PDF : v${ctx.version || "?"}`);
-  lines.push(`Browser     : Chrome ${chromeVer ? chromeVer[1] : "?"} · ${os}`);
-  if (host) lines.push(`Situs       : ${host}`);
-  lines.push(`Terdeteksi  : ${ctx.siteId ? `${ctx.siteLabel} (${ctx.siteId})` : "tidak ada adapter"}`);
-  if (ctx.isChapterPage === false) lines.push("Halaman     : BUKAN halaman chapter");
-  else if (ctx.isChapterPage === true) lines.push("Halaman     : halaman chapter");
+  lines.push(`${pad(t("issueFieldVersion"))}: v${ctx.version || "?"}`);
+  lines.push(`${pad(t("issueFieldBrowser"))}: Chrome ${chromeVer ? chromeVer[1] : "?"} · ${os}`);
+  if (host) lines.push(`${pad(t("issueFieldSite"))}: ${host}`);
+  lines.push(
+    `${pad(t("issueFieldAdapter"))}: ` +
+      (ctx.siteId ? `${ctx.siteLabel} (${ctx.siteId})` : t("issueNoAdapter"))
+  );
+  if (ctx.isChapterPage === false) {
+    lines.push(`${pad(t("issueFieldPageType"))}: ${t("issueNotChapter")}`);
+  } else if (ctx.isChapterPage === true) {
+    lines.push(`${pad(t("issueFieldPageType"))}: ${t("issueIsChapter")}`);
+  }
   if (typeof ctx.pageCount === "number") {
-    lines.push(
-      `Hasil scan  : ${ctx.pageCount} halaman` +
-        (ctx.expected && ctx.expected !== ctx.pageCount ? ` (seharusnya ${ctx.expected})` : "")
-    );
+    let scan = `${pad(t("issueFieldScan"))}: ${ctx.pageCount} ${t("issuePagesUnit")}`;
+    if (ctx.expected && ctx.expected !== ctx.pageCount) {
+      scan += ` ${t("issueShouldBe", [String(ctx.expected)])}`;
+    }
+    lines.push(scan);
   }
   if (ctx.error) {
-    lines.push(`Pesan error : ${truncate(oneLine(ctx.error), 300)}`);
+    lines.push(`${pad(t("issueFieldError"))}: ${truncate(oneLine(ctx.error), 300)}`);
   }
   lines.push("```");
   lines.push("");
-  lines.push("<!-- Screenshot popup sangat membantu. Tempel di sini kalau ada. -->");
+  lines.push(t("issueScreenshotHint"));
 
   let body = lines.join("\n");
   if (body.length > MAX_BODY) body = body.slice(0, MAX_BODY) + "\n…";
@@ -83,7 +101,21 @@ export function buildIssueDraft(ctx = {}) {
     `&body=${encodeURIComponent(body)}` +
     `&labels=${encodeURIComponent("bug")}`;
 
-  return { url, body, preview: `v${ctx.version || "?"} · ${host || "situs tidak dikenal"}` };
+  return {
+    url,
+    body,
+    preview: `v${ctx.version || "?"} · ${host || "—"}`,
+  };
+}
+
+/**
+ * Ratakan label kolom diagnostik agar titik dua sejajar di blok kode.
+ * Lebar dihitung dari label terpanjang yang mungkin, bukan tetap, supaya
+ * tetap rapi di bahasa apa pun.
+ */
+const PAD_WIDTH = 12;
+function pad(label) {
+  return label.length >= PAD_WIDTH ? label : label + " ".repeat(PAD_WIDTH - label.length);
 }
 
 /** Ambil hanya hostname; URL lengkap tidak pernah dikirim. */

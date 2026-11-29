@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
   <meta charset="UTF-8" />
   <link rel="stylesheet" href="popup.css" />
@@ -57,7 +57,7 @@
       <svg class="icon brand-mark"><use href="#i-mark"></use></svg>
       <span class="brand-name">Chapter2PDF</span>
     </div>
-    <button class="version" id="version" type="button" title="Periksa update">
+    <button class="version" id="version" type="button" data-i18n-title="checkUpdate">
       <span id="versionText"></span>
     </button>
   </header>
@@ -67,25 +67,25 @@
      target="_blank" rel="noopener">
     <svg class="icon update-icon"><use href="#i-download"></use></svg>
     <span class="update-text" id="updateText"></span>
-    <span class="update-cta">Unduh</span>
+    <span class="update-cta" data-i18n="updateCta">Unduh</span>
   </a>
 
   <section class="detect">
     <div class="detect-main">
       <span class="dot" id="siteDot" data-state="idle"></span>
-      <span class="detect-site" id="siteBadge">Memeriksa</span>
+      <span class="detect-site" id="siteBadge" data-i18n="detecting">Memeriksa</span>
     </div>
-    <p class="detect-meta" id="detectMeta">Mendeteksi situs pada tab aktif.</p>
+    <p class="detect-meta" id="detectMeta" data-i18n="detectingMeta">Mendeteksi situs pada tab aktif.</p>
   </section>
 
   <section class="actions">
     <button id="scanBtn" class="btn btn-ghost">
       <svg class="icon btn-icon"><use href="#i-scan"></use></svg>
-      <span>Scan halaman</span>
+      <span data-i18n="scanPage">Scan halaman</span>
     </button>
     <button id="downloadBtn" class="btn btn-primary" disabled>
       <svg class="icon btn-icon"><use href="#i-save"></use></svg>
-      <span>Simpan sebagai PDF</span>
+      <span data-i18n="savePdf">Simpan sebagai PDF</span>
     </button>
 
     <div class="progress" id="progressWrap" hidden>
@@ -96,12 +96,12 @@
 
   <section class="status" id="statusRow" data-state="idle">
     <svg class="icon status-icon"><use href="#i-idle" id="statusIcon"></use></svg>
-    <span class="status-text" id="status">Buka halaman chapter, lalu klik Scan.</span>
+    <span class="status-text" id="status" data-i18n="idleHint">Buka halaman chapter, lalu klik Scan.</span>
   </section>
 
   <section class="options">
     <label class="opt">
-      <span class="opt-label">Lazy-load otomatis</span>
+      <span class="opt-label" data-i18n="optLazyLoad">Lazy-load otomatis</span>
       <span class="switch">
         <input type="checkbox" id="autoScroll" checked />
         <span class="switch-track"></span>
@@ -110,7 +110,7 @@
     </label>
 
     <label class="opt">
-      <span class="opt-label">Urutkan sesuai posisi</span>
+      <span class="opt-label" data-i18n="optNaturalOrder">Urutkan sesuai posisi</span>
       <span class="switch">
         <input type="checkbox" id="naturalOrder" checked />
         <span class="switch-track"></span>
@@ -119,12 +119,12 @@
     </label>
 
     <div class="opt opt-stack">
-      <label class="opt-label" for="quality">Kualitas PDF</label>
+      <label class="opt-label" for="quality" data-i18n="qualityLabel">Kualitas PDF</label>
       <select id="quality" class="sel">
-        <option value="original" selected>Asli — resolusi penuh</option>
-        <option value="high">Tinggi — maks 1600px, 90%</option>
-        <option value="balanced">Seimbang — maks 1200px, 80%</option>
-        <option value="compact">Kompak — maks 900px, 70%</option>
+        <option value="original" selected data-i18n="qualityOriginal">Asli — resolusi penuh</option>
+        <option value="high" data-i18n="qualityHigh">Tinggi — maks 1600px, 90%</option>
+        <option value="balanced" data-i18n="qualityBalanced">Seimbang — maks 1200px, 80%</option>
+        <option value="compact" data-i18n="qualityCompact">Kompak — maks 900px, 70%</option>
       </select>
     </div>
   </section>
@@ -132,10 +132,10 @@
   <footer class="app-footer">
     <button class="report-btn" id="reportBtn" type="button">
       <svg class="icon report-icon"><use href="#i-report"></use></svg>
-      <span>Laporkan masalah</span>
+      <span data-i18n="reportButton">Laporkan masalah</span>
       <svg class="icon report-external"><use href="#i-external"></use></svg>
     </button>
-    <p class="report-hint" id="reportHint">Error, gambar tidak muncul, atau situs belum didukung</p>
+    <p class="report-hint" id="reportHint" data-i18n="reportHint">Error, gambar tidak muncul, atau situs belum didukung</p>
   </footer>
 
   <script type="module" src="popup.js"></script>

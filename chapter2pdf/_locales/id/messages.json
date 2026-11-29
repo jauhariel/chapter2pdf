@@ -1,0 +1,289 @@
+{
+  "extName": {
+    "message": "Chapter2PDF — Komik ke PDF",
+    "description": "Nama extension yang tampil di Chrome"
+  },
+  "extDescription": {
+    "message": "Simpan chapter komik jadi PDF. Adapter khusus Komiku, Komikindo, VoraToon, Shinigami, Doujindesu; situs lain otomatis.",
+    "description": "Deskripsi singkat di Chrome Web Store / halaman extension"
+  },
+  "actionTitle": {
+    "message": "Simpan chapter ini sebagai PDF"
+  },
+  "checkUpdate": {
+    "message": "Periksa update"
+  },
+  "updateAvailable": {
+    "message": "Versi $VERSION$ tersedia",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "updateCta": {
+    "message": "Unduh"
+  },
+  "detecting": {
+    "message": "Memeriksa"
+  },
+  "detectingMeta": {
+    "message": "Mendeteksi situs pada tab aktif."
+  },
+  "notWebPage": {
+    "message": "Bukan halaman web"
+  },
+  "notWebPageMeta": {
+    "message": "Buka halaman chapter komik terlebih dahulu."
+  },
+  "unrecognized": {
+    "message": "Tidak dikenali"
+  },
+  "unrecognizedMeta": {
+    "message": "Adapter tidak merespons."
+  },
+  "notChapterPageMeta": {
+    "message": "Ini bukan halaman chapter. Buka chapter-nya dulu."
+  },
+  "adapterReady": {
+    "message": "Adapter khusus siap dipakai."
+  },
+  "genericSite": {
+    "message": "Situs umum"
+  },
+  "genericSiteMeta": {
+    "message": "Memakai scan DOM otomatis."
+  },
+  "detectFailedMeta": {
+    "message": "Gagal memeriksa halaman."
+  },
+  "scanPage": {
+    "message": "Scan halaman"
+  },
+  "savePdf": {
+    "message": "Simpan sebagai PDF"
+  },
+  "scanning": {
+    "message": "Memindai halaman…"
+  },
+  "tabNotWeb": {
+    "message": "Tab ini bukan halaman web."
+  },
+  "scanFailed": {
+    "message": "Scan gagal"
+  },
+  "nothingFound": {
+    "message": "Tidak ada gambar ditemukan. Pastikan ini halaman chapter dan gambarnya sudah termuat."
+  },
+  "pagesReady": {
+    "message": "$COUNT$ halaman siap disimpan.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "pagesPartial": {
+    "message": "$GOT$ dari $EXPECTED$ halaman terdeteksi. Coba scan ulang dengan lazy-load aktif.",
+    "placeholders": {
+      "got": {
+        "content": "$1"
+      },
+      "expected": {
+        "content": "$2"
+      }
+    }
+  },
+  "idleHint": {
+    "message": "Buka halaman chapter, lalu klik Scan."
+  },
+  "fetchingPages": {
+    "message": "Mengambil gambar $DONE$/$TOTAL$…",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "ofPages": {
+    "message": "dari $TOTAL$ halaman",
+    "placeholders": {
+      "total": {
+        "content": "$1"
+      }
+    }
+  },
+  "buildingPdf": {
+    "message": "Menyusun PDF dari $COUNT$ gambar…",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "buildingPdfShort": {
+    "message": "menyusun PDF"
+  },
+  "doneShort": {
+    "message": "selesai"
+  },
+  "allFetchFailed": {
+    "message": "Semua gambar gagal diambil."
+  },
+  "pdfFailed": {
+    "message": "Gagal membuat PDF"
+  },
+  "saved": {
+    "message": "Tersimpan $FILENAME$$SIZE$.",
+    "placeholders": {
+      "filename": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      }
+    }
+  },
+  "savedWithFailures": {
+    "message": "Tersimpan $FILENAME$$SIZE$, tapi $COUNT$ halaman gagal: $PAGES$.",
+    "placeholders": {
+      "filename": {
+        "content": "$1"
+      },
+      "size": {
+        "content": "$2"
+      },
+      "count": {
+        "content": "$3"
+      },
+      "pages": {
+        "content": "$4"
+      }
+    }
+  },
+  "optLazyLoad": {
+    "message": "Lazy-load otomatis"
+  },
+  "optNaturalOrder": {
+    "message": "Urutkan sesuai posisi"
+  },
+  "qualityLabel": {
+    "message": "Kualitas PDF"
+  },
+  "qualityOriginal": {
+    "message": "Asli — resolusi penuh"
+  },
+  "qualityHigh": {
+    "message": "Tinggi — maks 1600px, 90%"
+  },
+  "qualityBalanced": {
+    "message": "Seimbang — maks 1200px, 80%"
+  },
+  "qualityCompact": {
+    "message": "Kompak — maks 900px, 70%"
+  },
+  "reportButton": {
+    "message": "Laporkan masalah"
+  },
+  "reportHint": {
+    "message": "Error, gambar tidak muncul, atau situs belum didukung"
+  },
+  "issueTitleScan": {
+    "message": "[Bug] Scan gagal di $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueTitlePdf": {
+    "message": "[Bug] Gagal membuat PDF di $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueTitleGeneric": {
+    "message": "[Bug] Masalah di $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueTitleNoSite": {
+    "message": "[Bug] Masalah Chapter2PDF"
+  },
+  "issueWhatHappened": {
+    "message": "## Apa yang terjadi"
+  },
+  "issueWhatHint": {
+    "message": "<!-- Jelaskan di sini: apa yang kamu harapkan, dan apa yang terjadi. -->"
+  },
+  "issueSteps": {
+    "message": "## Langkah mengulang"
+  },
+  "issueStep1": {
+    "message": "1. Buka halaman chapter"
+  },
+  "issueStep2": {
+    "message": "2. Klik ikon Chapter2PDF"
+  },
+  "issueStep3": {
+    "message": "3. Klik Scan halaman / Simpan sebagai PDF"
+  },
+  "issueStep4": {
+    "message": "4. …"
+  },
+  "issueDiag": {
+    "message": "## Diagnostik otomatis"
+  },
+  "issueFieldVersion": {
+    "message": "Versi"
+  },
+  "issueFieldBrowser": {
+    "message": "Browser"
+  },
+  "issueFieldSite": {
+    "message": "Situs"
+  },
+  "issueFieldAdapter": {
+    "message": "Terdeteksi"
+  },
+  "issueFieldPageType": {
+    "message": "Halaman"
+  },
+  "issueFieldScan": {
+    "message": "Hasil scan"
+  },
+  "issueFieldError": {
+    "message": "Pesan error"
+  },
+  "issueNoAdapter": {
+    "message": "tidak ada adapter"
+  },
+  "issueIsChapter": {
+    "message": "halaman chapter"
+  },
+  "issueNotChapter": {
+    "message": "BUKAN halaman chapter"
+  },
+  "issuePagesUnit": {
+    "message": "halaman"
+  },
+  "issueShouldBe": {
+    "message": "(seharusnya $N$)",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "issueScreenshotHint": {
+    "message": "<!-- Screenshot popup sangat membantu. Tempel di sini kalau ada. -->"
+  }
+}
