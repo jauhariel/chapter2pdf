@@ -1,0 +1,4 @@
+# Hasil build / paket rilis
+dist/
+*.zip
+node_modules/

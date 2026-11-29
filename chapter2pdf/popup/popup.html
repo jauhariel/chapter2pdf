@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- Sprite ikon: semua ikon stroke, 1 bobot, tanpa emoji -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-mark" viewBox="0 0 24 24">
+      <path d="M7 3h6.5L19 8.5V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+      <path d="M13 3v6h6" />
+    </symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.4 15.4 4.1 4.1" />
+    </symbol>
+    <symbol id="i-save" viewBox="0 0 24 24">
+      <path d="M12 4v10" />
+      <path d="m8 11 4 4 4-4" />
+      <path d="M5 19h14" />
+    </symbol>
+    <symbol id="i-idle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11.2v5.2" />
+      <circle cx="12" cy="7.8" r=".7" fill="currentColor" stroke="none" />
+    </symbol>
+    <symbol id="i-busy" viewBox="0 0 24 24">
+      <path d="M12 3a9 9 0 1 0 9 9" />
+    </symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24">
+      <path d="m5 12.6 4.6 4.6L19 7.4" />
+    </symbol>
+    <symbol id="i-error" viewBox="0 0 24 24">
+      <path d="M12 3.6 2.9 19.1a1.6 1.6 0 0 0 1.4 2.4h15.4a1.6 1.6 0 0 0 1.4-2.4L12 3.6z" />
+      <path d="M12 10v3.8" />
+      <circle cx="12" cy="17.4" r=".7" fill="currentColor" stroke="none" />
+    </symbol>
+  </svg>
+
+  <header class="app-header">
+    <div class="brand">
+      <svg class="icon brand-mark"><use href="#i-mark"></use></svg>
+      <span class="brand-name">Chapter2PDF</span>
+    </div>
+    <span class="version" id="version"></span>
+  </header>
+
+  <section class="detect">
+    <div class="detect-main">
+      <span class="dot" id="siteDot" data-state="idle"></span>
+      <span class="detect-site" id="siteBadge">Memeriksa</span>
+    </div>
+    <p class="detect-meta" id="detectMeta">Mendeteksi situs pada tab aktif.</p>
+  </section>
+
+  <section class="actions">
+    <button id="scanBtn" class="btn btn-ghost">
+      <svg class="icon btn-icon"><use href="#i-scan"></use></svg>
+      <span>Scan halaman</span>
+    </button>
+    <button id="downloadBtn" class="btn btn-primary" disabled>
+      <svg class="icon btn-icon"><use href="#i-save"></use></svg>
+      <span>Simpan sebagai PDF</span>
+    </button>
+
+    <div class="progress" id="progressWrap" hidden>
+      <div class="progress-track"><div class="progress-fill" id="bar"></div></div>
+      <span class="progress-text" id="progressText"></span>
+    </div>
+  </section>
+
+  <section class="status" id="statusRow" data-state="idle">
+    <svg class="icon status-icon"><use href="#i-idle" id="statusIcon"></use></svg>
+    <span class="status-text" id="status">Buka halaman chapter, lalu klik Scan.</span>
+  </section>
+
+  <section class="options">
+    <label class="opt">
+      <span class="opt-label">Lazy-load otomatis</span>
+      <span class="switch">
+        <input type="checkbox" id="autoScroll" checked />
+        <span class="switch-track"></span>
+        <span class="switch-thumb"></span>
+      </span>
+    </label>
+
+    <label class="opt">
+      <span class="opt-label">Urutkan sesuai posisi</span>
+      <span class="switch">
+        <input type="checkbox" id="naturalOrder" checked />
+        <span class="switch-track"></span>
+        <span class="switch-thumb"></span>
+      </span>
+    </label>
+
+    <div class="opt opt-stack">
+      <label class="opt-label" for="quality">Kualitas PDF</label>
+      <select id="quality" class="sel">
+        <option value="original" selected>Asli — resolusi penuh</option>
+        <option value="high">Tinggi — maks 1600px, 90%</option>
+        <option value="balanced">Seimbang — maks 1200px, 80%</option>
+        <option value="compact">Kompak — maks 900px, 70%</option>
+      </select>
+    </div>
+  </section>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

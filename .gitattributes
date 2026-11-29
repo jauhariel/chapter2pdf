@@ -1,0 +1,17 @@
+# Normalisasi line ending: simpan LF di repo, checkout sesuai OS.
+# Penting agar scripts/*.sh tetap bisa dijalankan di Git Bash / Linux / macOS
+# walaupun repo di-clone di Windows.
+* text=auto eol=lf
+
+# File biner: jangan sentuh
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.zip binary
+
+# Script shell wajib LF
+*.sh text eol=lf
+*.py text eol=lf

@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Chapter2PDF — Komik ke PDF",
+  "version": "1.0.0",
+  "description": "Simpan chapter komik jadi satu PDF. Adapter khusus Komiku, Komikindo, Shinigami, Doujindesu; situs lain via pemindaian.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "offscreen",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "Simpan chapter ini sebagai PDF",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

@@ -1,0 +1,440 @@
+# Chapter2PDF — Komik ke PDF
+
+Extension Chrome (Manifest V3) untuk mengambil semua gambar satu chapter dari
+berbagai situs komik, lalu menggabungkannya menjadi satu file PDF.
+
+Situs yang didukung saat ini:
+
+| Situs | Adapter | Sumber gambar |
+|---|---|---|
+| Doujindesu | `doujindesu` | config `ts_reader.run({...})` |
+| Komiku (komiku.org) | `komiku` | `img.ww[data-src]` + nomor di `id` |
+| Komikindo (komikindo.ch) | `komikindo` | `.chapter-image` + path `/media/<id>/chapter-<n>/` |
+| Shinigami (shinigami.to / *.shinigami.mx) | `shinigami` | REST API `chapter/detail` |
+| Situs lain | `generic` | fallback otomatis (scan DOM) |
+
+**Adapter khusus** (empat situs pertama) memberi hasil presisi: urutan dan
+jumlah halaman dijamin sesuai sumbernya.
+
+**Adapter umum** (`generic`) berlaku untuk semua situs lain: memindai seluruh
+elemen gambar, memfilter logo/ikon/banner/iklan berdasarkan ukuran, rasio, nama
+file, dan direktori penyimpanan, lalu menyusun gambar berurutan. Tidak menjamin
+sempurna untuk situs dengan struktur tidak lazim (mis. gambar dirender ke
+`<canvas>`), tapi sudah terpakai di mayoritas situs komik.
+
+---
+
+## Instalasi
+
+Extension ini **tidak dipasang lewat Chrome Web Store**, jadi dipasang secara
+manual (*load unpacked*). Butuh **Chrome / Edge / Brave versi 116+**.
+
+### Dari file rilis (cara termudah)
+
+1. Buka halaman **Releases** repo ini
+   (`https://github.com/<username>/<repo>/releases`).
+2. Unduh file `chapter2pdf-vX.Y.Z.zip` pada rilis terbaru.
+3. **Ekstrak** zip tersebut ke folder permanen, misal:
+   ```
+   C:\Users\<nama>\Extensions\chapter2pdf\
+   ```
+   > Jangan jalankan langsung dari dalam file zip — Chrome butuh folder asli,
+   > dan folder itu **jangan dipindah/dihapus** selama extension dipakai.
+
+   Setelah diekstrak, folder tersebut harus langsung berisi `manifest.json`
+   (bukan `chapter2pdf/chapter2pdf/manifest.json`).
+4. Buka `chrome://extensions` di address bar.
+5. Aktifkan **Developer mode** (toggle di kanan atas).
+6. Klik **Load unpacked**, lalu pilih folder hasil ekstrak tadi.
+7. Ikon Chapter2PDF muncul di toolbar. Kalau tidak terlihat, klik ikon
+   puzzle 🧩 lalu pin extension-nya.
+
+### Dari source (untuk development)
+
+```bash
+git clone https://github.com/<username>/<repo>.git
+```
+
+Lalu di `chrome://extensions` → **Load unpacked** → pilih folder
+`chapter2pdf` (folder yang berisi `manifest.json`).
+
+### Update ke versi baru
+
+- **Dari rilis**: timpa isi folder lama dengan hasil ekstrak zip baru, lalu
+  klik tombol **reload** (⟳) pada card extension di `chrome://extensions`.
+- **Dari source**: `git pull`, lalu klik **reload** pada card extension.
+
+Setelah mengubah kode apa pun, **reload wajib dilakukan** — termasuk setelah
+menambah adapter baru. Kalau popup masih menampilkan perilaku lama, tutup popup
+lalu buka lagi.
+
+### Kalau gagal dipasang
+
+| Gejala | Penyebab & solusi |
+|---|---|
+| "Manifest file is missing or unreadable" | Folder yang dipilih salah. Pilih folder yang **langsung** berisi `manifest.json`. |
+| "Could not load javascript ... for script" | Ada file yang hilang saat ekstrak, atau struktur folder diubah. Ekstrak ulang dari zip. |
+| Extension hilang setelah Chrome ditutup | Folder extension dipindah/dihapus. Pasang ulang dari folder permanen. |
+| "This extension may have been corrupted" | Versi Chrome terlalu lama. Perbarui Chrome ke 116+. |
+| Popup kosong / tidak merespons | Reload extension, lalu tutup-buka popup. |
+
+Chrome akan menampilkan peringatan "extension ini bisa membaca data di semua
+situs" — itu wajar karena extension perlu mengakses halaman komik dan CDN
+gambarnya. Lihat [Izin (permissions)](#izin-permissions) untuk rinciannya.
+
+---
+
+## Cara pakai
+
+1. Buka halaman **chapter** (bukan halaman daftar komik).
+2. Klik ikon extension.
+3. Badge di atas menunjukkan adapter yang terdeteksi (mis. `Komiku`).
+4. **Scan gambar** → **Download & buat PDF**.
+5. PDF tersimpan di folder Download dengan nama judul halaman.
+
+Opsi di popup:
+
+- **Lazy-load: scroll otomatis dulu** — perlu untuk situs yang memuat gambar
+  saat di-scroll (Komiku, Doujindesu). Matikan kalau gambar sudah termuat semua.
+- **Urutkan sesuai posisi di halaman** — mengurutkan ulang berdasarkan posisi
+  vertikal elemen di DOM. Berguna kalau urutan hasil scan terasa acak.
+- **Kualitas & ukuran PDF**
+  - `Asli` — resolusi penuh. JPEG/PNG ditanam tanpa re-encode; WebP di-encode
+    ulang ke JPEG 95% (jsPDF tidak punya decoder WebP yang andal).
+  - `Tinggi` / `Seimbang` / `Kompak` — batasi dimensi (1600/1200/900 px) dan
+    kualitas JPEG (90/80/70%).
+
+---
+
+## Struktur file
+
+```
+chapter2pdf/
+├── manifest.json               konfigurasi extension
+├── README.md
+│
+├── background/                 service worker (tidak punya DOM)
+│   ├── service-worker.js       routing pesan + orkestrasi PDF
+│   ├── referer-fetch.js        fetch gambar + header Referer via DNR
+│   └── offscreen-host.js       buka/tutup dokumen offscreen
+│
+├── content/                    dijalankan di halaman web (classic script)
+│   ├── registry.js             inti: daftar adapter + helper bersama
+│   ├── main.js                 listener pesan (PING/SCAN/FETCH)
+│   └── adapters/
+│       ├── doujindesu.js
+│       ├── komiku.js
+│       ├── komikindo.js       path /media/ + data-fallbacks
+│       ├── shinigami.js       berbasis API (SPA, tanpa DOM gambar)
+│       └── generic.js          fallback, didaftarkan paling akhir
+│
+├── offscreen/                  tempat jsPDF & canvas berjalan
+│   ├── offscreen.html
+│   ├── offscreen.js            jembatan pesan
+│   └── pdf-builder.js          logika gambar → PDF
+│
+├── popup/                      UI
+│   ├── popup.html
+│   ├── popup.css
+│   └── popup.js
+│
+├── shared/                     dipakai popup + background (ES module)
+│   ├── sites.js                daftar file content script (urutan penting)
+│   └── util.js                 sanitizeFilename, sleep, blobToDataUrl
+│
+├── lib/
+│   └── jspdf.umd.min.js
+└── icons/
+```
+
+### Kenapa `content/` tidak pakai `import`
+
+File di `content/` di-inject lewat `chrome.scripting.executeScript`, yang
+menjalankannya sebagai **classic script**, bukan ES module. Karena itu:
+
+- Jangan pakai `import`/`export` di `content/**`.
+- Komunikasi antar-file lewat global `window.__Chapter2Pdf`.
+- Urutan file di `shared/sites.js` **penting**: registry dulu, adapter, lalu main.
+
+`background/` dan `popup/` boleh memakai ES module (sudah dikonfigurasi di
+`manifest.json` dan tag `<script type="module">`).
+
+### Alur data
+
+```
+popup.js
+  │ executeScript(content/*)         ← inject adapter
+  │ sendMessage SCAN_IMAGES
+  ▼
+content/main.js → adapter.collect()  → daftar URL gambar
+  ▲
+  │ popup minta FETCH_IMAGE_PAGE per URL (fetch di konteks halaman:
+  │ cookie & referer asli ikut, jadi lolos hotlink protection)
+  │ kalau gagal → background FETCH_IMAGE (header Referer disuntik via DNR)
+  ▼
+background/service-worker.js → offscreen → pdf-builder.js → jsPDF
+  ▼
+chrome.downloads.download()
+```
+
+---
+
+## Menambah situs baru
+
+Ini bagian utamanya: **satu file per situs**.
+
+### 1. Buat `content/adapters/namasitus.js`
+
+```js
+(() => {
+  const G = window.__Chapter2Pdf;
+  if (!G) return;
+  const { helpers: h } = G;
+
+  G.register({
+    id: "namasitus",
+    label: "Nama Situs",
+    autoScroll: true,
+
+    // true kalau adapter ini menangani halaman tersebut
+    match(url) {
+      return /(^|\.)namasitus\.com$/i.test(url.hostname);
+    },
+
+    // kembalikan { urls, method, expected? }
+    async collect() {
+      const urls = h.clean(h.collectNumbered("img.page"));
+      return { urls, method: "img.page" };
+    },
+  });
+})();
+```
+
+### 2. Daftarkan di `shared/sites.js`
+
+```js
+export const CONTENT_FILES = [
+  "content/registry.js",
+  "content/adapters/doujindesu.js",
+  "content/adapters/komiku.js",
+  "content/adapters/komikindo.js",
+  "content/adapters/shinigami.js",
+  "content/adapters/namasitus.js",   // ← tambahkan di sini
+  "content/adapters/generic.js",     // generic harus tetap paling akhir
+  "content/main.js",                 // main harus paling akhir
+];
+```
+
+### 3. Reload extension
+
+`chrome://extensions` → tombol reload pada card extension.
+
+### Helper yang tersedia
+
+Semua ada di `content/registry.js` sebagai `helpers` (`h`):
+
+| Helper | Kegunaan |
+|---|---|
+| `h.jsonAfter("ts_reader.run(")` | ambil objek JSON dari `<script>` inline, tahan string & nested brace |
+| `h.preferredSrcOf(img)` | satu URL paling mewakili (`data-src` > `src` > `srcset`) |
+| `h.allSrcOf(img)` | semua kandidat URL dari satu `<img>` |
+| `h.srcOf(img)` | URL pertama yang valid |
+| `h.collectNumbered(sel)` | kumpulkan URL berurutan lewat `id`/`data-page`, **satu URL per nomor** |
+| `h.scanDomImages()` | scan bebas: `<img>` + `background-image` CSS |
+| `h.clean(urls)` | buang duplikat & non-http |
+| `h.isJunk(img)` | deteksi logo/ikon/banner/ads |
+| `h.looksLikePage(img)` | filter ukuran & rasio gambar halaman |
+| `h.scrollToBottom()` | auto-scroll untuk lazy-load |
+| `h.waitImages(ms)` | tunggu `<img>` selesai dimuat |
+| `h.sortByDomPosition(urls)` | urutkan sesuai posisi vertikal di halaman |
+
+### Adapter berbasis API vs DOM
+
+Adapter boleh memilih cara kerjanya:
+
+```js
+G.register({
+  id: "contoh",
+  // Adapter berbasis API: gambar didapat dari endpoint, bukan DOM.
+  autoScroll: false,            // → lewati scroll & tunggu gambar
+  match(url) { ... },
+  async collect() {
+    const res = await fetch("https://api.contoh.com/chapter/1");
+    return { urls: [...], method: "API", expected: 10 };
+  },
+});
+```
+
+- `autoScroll: false` → registry tidak akan scroll/menunggu `<img>`; lebih cepat
+  dan tidak terganggu lazy-load.
+- `isChapterPage(url)` (opsional) → kalau mengembalikan `false`, popup
+  menampilkan "bukan halaman chapter" dan scan akan gagal dengan pesan jelas.
+- Kalau `collect()` melempar error atau menghasilkan 0 URL, adapter berikutnya
+  dicoba otomatis (generic terakhir). Jadi adapter API yang gagal tidak
+  memblokir fallback DOM.
+
+### Tips debug adapter
+
+1. Buka halaman chapter → DevTools → Console.
+2. Cek config mentah situs:
+   ```js
+   // cari URL gambar di HTML
+   [...document.images].map(i => [i.alt, i.id, i.className, i.currentSrc || i.src])
+   ```
+3. Di Console, setelah popup di-scan sekali, content script sudah terpasang:
+   ```js
+   __Chapter2Pdf.list()        // adapter terdaftar
+   __Chapter2Pdf.find()        // adapter yang dipakai
+   await __Chapter2Pdf.find().collect()   // hasil mentah
+   ```
+4. Kalau `item`/`method` sudah benar tapi jumlah gambar kurang, biasanya karena
+   lazy-load: pastikan `autoScroll: true`.
+
+---
+
+## Kalau situsnya berubah
+
+Adapter sengaja dibuat berlapis (config resmi → atribut bernomor → scan DOM),
+jadi perubahan kecil tidak langsung merusak semuanya. Yang perlu dicek saat
+scan mulai gagal:
+
+**Komiku** — `content/adapters/komiku.js`
+- Selector gambar: `PAGE_SELECTOR = "img.ww"` (class `ww` khusus gambar chapter)
+- Wadah baca: `CONTAINER_SELECTOR = "#Baca_Komiku"`
+- Nomor halaman: atribut `id`
+- Total halaman resmi: `.chapterInfo[valueGambar]`
+
+**Doujindesu** — `content/adapters/doujindesu.js`
+- Nama host di array `HOSTS` (situs ini sering pindah domain)
+- Config pembaca: `ts_reader.run({...})`
+
+**Komikindo** — `content/adapters/komikindo.js`
+- Wadah baca: `#Baca_Komik, .chapter-image`
+- Filter utama: gambar hanya diterima kalau URL cocok pola
+  `/media/<angka>/chapter-<n>/`. Ini yang membuang banner dan aset situs —
+  lebih andal daripada mencocokkan nama file (logo Komikindo dinamai sesuai
+  nama situsnya sendiri, jadi tidak bisa dikenali dari nama).
+- Urutan: kalau **semua** nama file punya akhiran `_001`, `_002`, … maka diurut
+  berdasarkan nomor itu. Kalau tidak (sebagian chapter memakai hash acak),
+  diurut berdasarkan posisi vertikal di halaman. Keduanya sudah diuji.
+- `data-fallbacks` berisi JSON array URL mirror; diteruskan sebagai
+  `fallbacksByUrl` dan dipakai popup saat host utama gagal.
+- Domain: `komikindo.ch` (utama) plus `komikindo.id/.info/.tv` di array `HOSTS`.
+
+**Shinigami** — `content/adapters/shinigami.js`
+- Situs ini **SPA React**: HTML-nya hanya `<div id="root">` kosong, jadi scan DOM
+  tidak bisa dipakai. Adapter memanggil REST API:
+  ```
+  GET https://api.shinigami.io/v1/chapter/detail/{chapterId}
+  ```
+- Chapter ID diambil dari path halaman: `/chapter/<uuid>`.
+- URL gambar = `data.base_url + data.chapter.path + data.chapter.data[i]`
+- `data.chapter.data[]` sudah urut sesuai halaman; `data.chapter.dims[]` berisi
+  `[lebar, tinggi]` per halaman (berguna untuk cek cepat).
+- API mengirim `access-control-allow-origin: *`, jadi bisa di-`fetch` langsung
+  dari content script. CDN `cdn.shinigami.gg` tidak mewajibkan Referer.
+- **Domain**: `shinigami.to` dan `shinigami.gg` hanya halaman landing; reader
+  ada di `s1.shinigami.mx` (angka shard bisa berubah). Adapter mencocokkan
+  semua `shinigami.to|gg|mx|io` supaya tahan pindah domain.
+- Halaman pertama biasanya **halaman kredit grup scanlation** (800×600) — itu
+  bagian resmi chapter, jadi ikut disertakan.
+
+**Semua situs** — kalau struktur berubah total, `generic.js` biasanya tetap
+menemukan gambar lewat scan DOM, hanya mungkin urutannya kurang tepat.
+
+---
+
+## Batasan yang diketahui
+
+- **Memori**: semua gambar disimpan sebagai dataURL di memori. Chapter sangat
+  panjang (>100 halaman resolusi tinggi) bisa membuat popup lambat; pilih preset
+  `Kompak` untuk mengurangi beban.
+- **Kualitas PDF**: default sekarang **Asli** (resolusi penuh). Untuk chapter
+  panjang, pilih `Seimbang`/`Kompak` agar file tidak terlalu besar.
+- **WebP**: jsPDF 2.5 punya decoder WebP parsial, jadi WebP selalu di-encode
+  ulang lewat canvas. Karena itu preset `Asli` untuk WebP berarti JPEG 95%,
+  bukan byte asli.
+- **Offscreen**: dokumen offscreen ditutup setelah PDF selesai dibuat. Kalau
+  dibiarkan terbuka, Chrome menahan memorinya.
+- **Infinite scroll**: Komiku memuat chapter berikutnya saat di-scroll. Adapter
+  hanya mengambil chapter yang sedang dibuka, tidak ikut chapter selanjutnya.
+- **DRM/login**: situs yang butuh login tetap bisa karena fetch dilakukan di
+  konteks halaman (cookie ikut). Situs dengan proteksi yang menolak `fetch`
+  dari halaman itu sendiri tidak akan bekerja.
+
+## Izin (permissions)
+
+| Izin | Alasan |
+|---|---|
+| `activeTab`, `scripting` | inject content script ke tab aktif saat user klik Scan |
+| `downloads` | menyimpan file PDF |
+| `offscreen` | menjalankan jsPDF + canvas di luar service worker |
+| `declarativeNetRequest` | menyuntik header `Referer`/`Origin` saat fetch cadangan |
+| `host_permissions: <all_urls>` | fetch gambar dari CDN mana pun |
+
+---
+
+## Untuk maintainer: membuat rilis
+
+Zip rilis dibuat oleh script, jangan disusun manual — supaya struktur folder
+dan pemisah path di dalam zip selalu benar.
+
+Jalankan dari **root repo** (folder induk `chapter2pdf/`):
+
+```bash
+bash scripts/package.sh
+```
+
+Hasilnya: `dist/chapter2pdf-v<versi>.zip`, dengan isi:
+
+```
+chapter2pdf/
+├── manifest.json      ← di level teratas, siap untuk "Load unpacked"
+├── background/
+├── content/
+├── offscreen/
+├── popup/
+├── shared/
+├── lib/
+├── icons/
+├── README.md
+└── LICENSE
+```
+
+Versi diambil otomatis dari `manifest.json`. Sebelum rilis:
+
+1. Naikkan `"version"` di `chapter2pdf/manifest.json`.
+2. Jalankan `bash scripts/package.sh`.
+3. Uji zip-nya: ekstrak ke folder kosong, lalu **Load unpacked** ke Chrome.
+4. Buat tag dan rilis di GitHub, upload zip dari `dist/` sebagai aset:
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   gh release create v1.0.0 dist/chapter2pdf-v1.0.0.zip \
+     --title "v1.0.0" --notes "Rilis pertama."
+   ```
+
+Catatan teknis: script memakai `scripts/_zip_build.py` (Python `zipfile`)
+karena `Compress-Archive` bawaan PowerShell menulis path dengan backslash —
+tidak sesuai spesifikasi ZIP dan bisa membuat Chrome gagal membaca manifest.
+
+---
+
+## Lisensi & disclaimer
+
+Kode extension ini dilisensikan di bawah **MIT License** — lihat [LICENSE](LICENSE).
+
+Extension ini **hanya alat bantu** untuk membaca offline: ia mengunduh gambar
+yang sudah tampil di browser kamu, lalu menggabungkannya jadi PDF. Tidak ada
+konten komik yang dibundel di repo ini, dan tidak ada server milik proyek.
+
+Semua komik, gambar, dan terjemahan adalah milik penerbit / grup scanlation
+masing-masing. Gunakan hanya untuk keperluan pribadi, dan dukung karya aslinya
+dengan membeli atau membaca di sumber resmi. Kamu bertanggung jawab mematuhi
+ketentuan layanan masing-masing situs.
+
+`lib/jspdf.umd.min.js` adalah [jsPDF](https://github.com/parallax/jsPDF) versi
+2.5.2, dilisensikan MIT oleh pemiliknya.
+
+Proyek ini tidak berafiliasi dengan Doujindesu, Komiku, Shinigami, atau situs
+mana pun yang didukung.

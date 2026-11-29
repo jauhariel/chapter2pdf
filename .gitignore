@@ -1,0 +1,8 @@
+# Hasil build / paket rilis
+dist/
+*.zip
+
+# Dependensi (kalau nanti ada tooling)
+node_modules/
+__pycache__/
+*.pyc
