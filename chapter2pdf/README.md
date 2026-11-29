@@ -14,9 +14,10 @@ Situs yang didukung saat ini:
 | Komikindo (komikindo.ch) | `komikindo` | `.chapter-image` + path `/media/<id>/chapter-<n>/` |
 | Shinigami (shinigami.to / *.shinigami.mx) | `shinigami` | REST API `chapter/detail` |
 | VoraToon (voratoon.co / 13.voratoon.com) | `voratoon` | `img` path `/wp-content/img/` + nomor dari `alt` |
+| Kiryuu (v7.kiryuu.to) | `kiryuu` | wadah `[data-image-data]` + nomor dari nama file |
 | Situs lain | `generic` | fallback otomatis (scan DOM) |
 
-**Adapter khusus** (lima situs pertama) memberi hasil presisi: urutan dan
+**Adapter khusus** (enam situs pertama) memberi hasil presisi: urutan dan
 jumlah halaman dijamin sesuai sumbernya.
 
 **Adapter umum** (`generic`) berlaku untuk semua situs lain: memindai seluruh
@@ -190,6 +191,7 @@ chapter2pdf/
 │       ├── komikindo.js       path /media/ + data-fallbacks
 │       ├── shinigami.js       berbasis API (SPA, tanpa DOM gambar)
 │       ├── voratoon.js        img /wp-content/img/ + nomor dari alt
+│       ├── kiryuu.js          wadah [data-image-data] + nomor file
 │       └── generic.js          fallback, didaftarkan paling akhir
 │
 ├── offscreen/                  tempat jsPDF & canvas berjalan
@@ -286,6 +288,7 @@ export const CONTENT_FILES = [
   "content/adapters/komikindo.js",
   "content/adapters/shinigami.js",
   "content/adapters/voratoon.js",
+  "content/adapters/kiryuu.js",
   "content/adapters/namasitus.js",   // ← tambahkan di sini
   "content/adapters/generic.js",     // generic harus tetap paling akhir
   "content/main.js",                 // main harus paling akhir
@@ -423,6 +426,22 @@ scan mulai gagal:
     tidak punya gambar chapter. Adapter mengembalikan `isChapterPage: false`
     untuk halaman ini, jadi popup memberi tahu user untuk membuka chapter dulu.
 - `isChapterPage` hanya menerima path `/series/<judul>/chapter/<n>`.
+
+**Kiryuu** — `content/adapters/kiryuu.js`
+- Pembeda utama: semua gambar halaman ada di dalam **satu wadah**
+  `[data-image-data]`. Iklan, logo, dan gif promosi berada di luar wadah,
+  jadi filter ini yang paling andal.
+- Nomor halaman ada di nama file (`1.jpg`, `2.jpg`, …). Kalau seluruh file
+  bernomor, diurutkan berdasarkan nomor; selain itu urutan DOM.
+- Gambar tidak memakai lazy-load atribut — semuanya sudah ada di HTML, jadi
+  `autoScroll: false` supaya scan lebih cepat.
+- CDN `cdn.kiryuu.io` tidak mewajibkan Referer.
+- **Dua domain berbeda peran:**
+  - `v7.kiryuu.to` → reader (angka versi "v7" bisa berubah; pola host dipakai,
+    bukan daftar tetap)
+  - `kiryuu.io` → **halaman gerbang** berisi pilihan domain/app, tanpa gambar
+    chapter. `isChapterPage` mengembalikan `false` di sini.
+- URL chapter: `/manga/<judul>/chapter-<nomor>.<id>/`.
 
 **Semua situs** — kalau struktur berubah total, `generic.js` biasanya tetap
 menemukan gambar lewat scan DOM, hanya mungkin urutannya kurang tepat.

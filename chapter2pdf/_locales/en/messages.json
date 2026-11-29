@@ -4,7 +4,7 @@
     "description": "Extension name shown in Chrome"
   },
   "extDescription": {
-    "message": "Save a comic chapter as a PDF. Dedicated adapters for Komiku, Komikindo, VoraToon, Shinigami, Doujindesu; other sites via auto-scan.",
+    "message": "Save a comic chapter as a PDF. Dedicated adapters for Komiku, Komikindo, Kiryuu, VoraToon, Shinigami, Doujindesu; other sites auto.",
     "description": "Short description for Chrome Web Store / extension page"
   },
   "actionTitle": {

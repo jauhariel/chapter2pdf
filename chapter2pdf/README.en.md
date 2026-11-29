@@ -17,9 +17,10 @@ automatically (Indonesian or English) via `_locales`.
 | Komikindo (komikindo.ch) | `komikindo` | `.chapter-image` + `/media/<id>/chapter-<n>/` path |
 | Shinigami (shinigami.to / *.shinigami.mx) | `shinigami` | REST API `chapter/detail` |
 | VoraToon (voratoon.co / 13.voratoon.com) | `voratoon` | `img` under `/wp-content/img/` + number from `alt` |
+| Kiryuu (v7.kiryuu.to) | `kiryuu` | `[data-image-data]` container + number from filename |
 | Other sites | `generic` | automatic DOM scan fallback |
 
-**Dedicated adapters** (the first five) give precise results: page order and
+**Dedicated adapters** (the first six) give precise results: page order and
 count are guaranteed to match the source.
 
 **The generic adapter** handles every other site: it scans image elements,
@@ -197,6 +198,7 @@ chapter2pdf/
 │       ├── komikindo.js       /media/ path + data-fallbacks
 │       ├── shinigami.js       API-based (SPA, no image DOM)
 │       ├── voratoon.js        /wp-content/img/ + number from alt
+│       ├── kiryuu.js          [data-image-data] container + filename number
 │       └── generic.js          fallback, registered last
 │
 ├── offscreen/                  where jsPDF & canvas run
@@ -330,6 +332,7 @@ export const CONTENT_FILES = [
   "content/adapters/komikindo.js",
   "content/adapters/shinigami.js",
   "content/adapters/voratoon.js",
+  "content/adapters/kiryuu.js",
   "content/adapters/newsite.js",     // ← add it here
   "content/adapters/generic.js",     // generic must stay last among adapters
   "content/main.js",                 // main must be very last
@@ -469,6 +472,22 @@ scanning starts failing:
     it has no chapter images. The adapter returns `isChapterPage: false` for it,
     so the popup tells the user to open a chapter first.
 - `isChapterPage` only accepts `/series/<title>/chapter/<n>`.
+
+**Kiryuu** — `content/adapters/kiryuu.js`
+- The key differentiator: every page image sits inside a **single container**,
+  `[data-image-data]`. Ads, logos, and promo GIFs live outside it, making this
+  the most reliable filter.
+- Page numbers are in the filenames (`1.jpg`, `2.jpg`, …). If every file is
+  numbered they're sorted by number; otherwise DOM order is kept.
+- Images don't use lazy-load attributes — they're all in the HTML, so
+  `autoScroll: false` keeps scanning fast.
+- The `cdn.kiryuu.io` CDN does not require a Referer.
+- **Two domains with different roles:**
+  - `v7.kiryuu.to` → the reader (the "v7" version number can change; a host
+    pattern is used rather than a fixed list)
+  - `kiryuu.io` → a **gateway page** with domain/app choices and no chapter
+    images. `isChapterPage` returns `false` here.
+- Chapter URL: `/manga/<title>/chapter-<number>.<id>/`.
 
 **All sites** — if the structure changes completely, `generic.js` will usually
 still find images via DOM scan, though the order may be less accurate.

@@ -4,7 +4,7 @@
     "description": "Nama extension yang tampil di Chrome"
   },
   "extDescription": {
-    "message": "Simpan chapter komik jadi PDF. Adapter khusus Komiku, Komikindo, VoraToon, Shinigami, Doujindesu; situs lain otomatis.",
+    "message": "Simpan chapter komik jadi PDF. Adapter khusus Komiku, Komikindo, Kiryuu, VoraToon, Shinigami, Doujindesu; situs lain otomatis.",
     "description": "Deskripsi singkat di Chrome Web Store / halaman extension"
   },
   "actionTitle": {
