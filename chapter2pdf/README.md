@@ -31,8 +31,8 @@ manual (*load unpacked*). Butuh **Chrome / Edge / Brave versi 116+**.
 
 ### Dari file rilis (cara termudah)
 
-1. Buka halaman **Releases** repo ini
-   (`https://github.com/<username>/<repo>/releases`).
+1. Buka halaman
+   **[Releases terbaru](https://github.com/jauhariel/chapter2pdf/releases/latest)**.
 2. Unduh file `chapter2pdf-vX.Y.Z.zip` pada rilis terbaru.
 3. **Ekstrak** zip tersebut ke folder permanen, misal:
    ```
@@ -52,7 +52,7 @@ manual (*load unpacked*). Butuh **Chrome / Edge / Brave versi 116+**.
 ### Dari source (untuk development)
 
 ```bash
-git clone https://github.com/<username>/<repo>.git
+git clone https://github.com/jauhariel/chapter2pdf.git
 ```
 
 Lalu di `chrome://extensions` → **Load unpacked** → pilih folder

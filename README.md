@@ -55,8 +55,9 @@ situs yang sedang kamu buka.
 
 ## Download
 
-Ambil file `chapter2pdf-vX.Y.Z.zip` dari halaman **Releases** repo ini, lalu
-ikuti [panduan instalasi](chapter2pdf/README.md#instalasi).
+Ambil file `chapter2pdf-vX.Y.Z.zip` dari halaman
+**[Releases terbaru](https://github.com/jauhariel/chapter2pdf/releases/latest)**,
+lalu ikuti [panduan instalasi](chapter2pdf/README.md#instalasi).
 
 Ringkasnya:
 
