@@ -475,7 +475,7 @@ body {
 
 /* ---------- Footer / lapor ---------- */
 .app-footer {
-  padding: 12px 16px 14px;
+  padding: 10px 16px;
   border-top: 1px solid var(--line-soft);
 }
 
@@ -524,12 +524,6 @@ body {
   opacity: 0.8;
 }
 
-.report-hint {
-  margin: 5px 0 0 21px;
-  font-size: 10.5px;
-  line-height: 1.4;
-  color: var(--text-faint);
-}
 
 /* baris footer: tombol lapor + pemilih bahasa */
 .footer-row {

@@ -188,9 +188,6 @@
   "reportButton": {
     "message": "Laporkan masalah"
   },
-  "reportHint": {
-    "message": "Error, gambar tidak muncul, atau situs belum didukung"
-  },
   "issueTitleScan": {
     "message": "[Bug] Scan gagal di $SITE$",
     "placeholders": {

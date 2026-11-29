@@ -188,9 +188,6 @@
   "reportButton": {
     "message": "Report a problem"
   },
-  "reportHint": {
-    "message": "Errors, missing images, or unsupported site"
-  },
   "issueTitleScan": {
     "message": "[Bug] Scan failed on $SITE$",
     "placeholders": {
