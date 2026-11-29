@@ -254,17 +254,38 @@ chrome.downloads.download()
 
 ### Translations
 
-All UI text lives in `_locales/<lang>/messages.json`. Chrome picks the language
-from the browser UI locale; `default_locale` is `id`, so Indonesian is the
-fallback when no match is found.
+All UI text lives in `_locales/<lang>/messages.json`. `default_locale` is `id`,
+so Indonesian is the fallback when no match is found.
+
+**The popup UI language can be chosen manually.** A small globe dropdown in the
+bottom-right of the popup offers:
+
+- **Follow browser** (default) — uses the browser UI language
+- **Bahasa Indonesia** — force Indonesian
+- **English** — force English
+
+The choice is saved in `chrome.storage.local` and persists across popup
+openings. This exists because `chrome.i18n.getMessage()` always follows the
+browser locale and cannot be forced, so users whose browser is in English would
+otherwise never see the Indonesian UI.
+
+How it works internally:
+
+- With **Follow browser**, text comes from `chrome.i18n` (the native mechanism).
+- When the chosen language differs from the browser's, `shared/i18n.js` fetches
+  `_locales/<lang>/messages.json` directly and fills placeholders itself.
+
+Other implementation notes:
 
 - HTML uses `data-i18n="key"` (and `data-i18n-title` / `data-i18n-aria`);
   `applyI18n()` fills them in at popup load.
 - JS uses `t("key", ["value"])` from `shared/i18n.js`.
-- `manifest.json` uses `__MSG_key__` placeholders.
-
-To add a language, copy `_locales/en/` to `_locales/<code>/` and translate the
-`message` fields. Keep the keys and placeholders identical.
+- `manifest.json` uses `__MSG_key__` placeholders. **The extension name and
+  description on `chrome://extensions` always follow the browser locale** —
+  they cannot be overridden at runtime.
+- To add a language, copy `_locales/en/` to `_locales/<code>/`, translate the
+  `message` fields, and add the code to `LANGS` in `shared/i18n.js` so it
+  appears in the dropdown. Keep the keys and placeholders identical.
 
 ---
 

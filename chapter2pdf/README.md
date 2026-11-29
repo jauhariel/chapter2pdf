@@ -138,6 +138,37 @@ Opsi di popup:
 
 ---
 
+## Ganti bahasa tampilan
+
+Di kanan bawah popup ada pemilih bahasa kecil (ikon globe) dengan tiga pilihan:
+
+- **Ikuti browser** (default) — memakai bahasa UI browser
+- **Bahasa Indonesia** — paksa Indonesia
+- **English** — paksa Inggris
+
+Pilihan disimpan di `chrome.storage.local`, jadi tetap berlaku saat popup
+dibuka lagi.
+
+Ini perlu ada karena `chrome.i18n.getMessage()` **selalu mengikuti locale
+browser dan tidak bisa dipaksa**. Tanpa pemilih ini, pengguna yang browsernya
+berbahasa Inggris tidak akan pernah bisa memakai tampilan Indonesia.
+
+Cara kerjanya:
+
+- Pada mode **Ikuti browser**, teks diambil lewat `chrome.i18n` (mekanisme asli).
+- Saat bahasa pilihan berbeda dari bahasa browser, `shared/i18n.js` membaca
+  `_locales/<bahasa>/messages.json` langsung dan mengisi placeholder sendiri.
+
+**Yang tidak bisa diubah:** nama dan deskripsi extension di
+`chrome://extensions` selalu mengikuti locale browser — keduanya dibaca Chrome
+saat extension dimuat, jadi tidak bisa diubah saat berjalan.
+
+**Menambah bahasa lain:** salin `_locales/en/` menjadi `_locales/<kode>/`,
+terjemahkan bagian `message`, lalu tambahkan kodenya ke array `LANGS` di
+`shared/i18n.js` agar muncul di pemilih bahasa.
+
+---
+
 ## Struktur file
 
 ```

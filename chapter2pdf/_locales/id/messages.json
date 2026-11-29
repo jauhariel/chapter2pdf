@@ -285,5 +285,11 @@
   },
   "issueScreenshotHint": {
     "message": "<!-- Screenshot popup sangat membantu. Tempel di sini kalau ada. -->"
+  },
+  "langAuto": {
+    "message": "Ikuti browser"
+  },
+  "languageLabel": {
+    "message": "Bahasa tampilan"
   }
 }

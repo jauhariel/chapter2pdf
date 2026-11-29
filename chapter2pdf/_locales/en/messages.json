@@ -285,5 +285,11 @@
   },
   "issueScreenshotHint": {
     "message": "<!-- A screenshot of the popup helps a lot. Paste it here if you have one. -->"
+  },
+  "langAuto": {
+    "message": "Follow browser"
+  },
+  "languageLabel": {
+    "message": "Display language"
   }
 }

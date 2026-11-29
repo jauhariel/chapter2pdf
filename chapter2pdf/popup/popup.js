@@ -4,7 +4,13 @@ import { CONTENT_FILES } from "../shared/sites.js";
 import { sleep } from "../shared/util.js";
 import { checkForUpdate } from "../shared/update-check.js";
 import { buildIssueDraft } from "../shared/report.js";
-import { t, applyI18n } from "../shared/i18n.js";
+import {
+  t,
+  applyI18n,
+  initI18n,
+  setPreference,
+  currentPreference,
+} from "../shared/i18n.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,6 +33,7 @@ const versionTextEl = $("versionText");
 const updateBanner = $("updateBanner");
 const updateTextEl = $("updateText");
 const reportBtn = $("reportBtn");
+const langSelect = $("langSelect");
 
 let scanned = []; // URL gambar hasil scan
 let scannedSite = null;
@@ -412,9 +419,40 @@ reportBtn.addEventListener("click", () => {
   chrome.tabs.create({ url: draft.url });
 });
 
-// Terapkan terjemahan ke seluruh UI lebih dulu, baru isi nilai dinamis.
-applyI18n(document);
+// ---------- Pemilih bahasa ----------
+async function syncLangSelect() {
+  langSelect.value = currentPreference();
+}
 
-showVersion();
-detectSite();
-refreshUpdateStatus();
+/**
+ * Ganti bahasa: simpan pilihan, muat ulang kamus, lalu terapkan ke UI.
+ * Teks dinamis (deteksi situs, status) diisi ulang agar ikut berganti.
+ */
+async function changeLanguage(value) {
+  await setPreference(value);
+  applyI18n(document);
+  await syncLangSelect();
+
+  // Teks yang diisi lewat JS perlu disegarkan manual
+  lastRun.error = null;
+  await detectSite();
+  refreshUpdateStatus();
+  setStatus(t("idleHint"), "idle");
+}
+
+langSelect.addEventListener("change", () => changeLanguage(langSelect.value));
+
+// ---------- init ----------
+async function init() {
+  // i18n harus siap sebelum teks apa pun ditampilkan, karena pilihan bahasa
+  // pengguna bisa berbeda dari locale browser.
+  await initI18n();
+  applyI18n(document);
+  await syncLangSelect();
+
+  showVersion();
+  detectSite();
+  refreshUpdateStatus();
+}
+
+init();

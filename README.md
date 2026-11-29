@@ -85,7 +85,7 @@ Requires Chrome / Edge / Brave 116 or newer.
 4. Click **Scan page**, then **Save as PDF**.
 5. The PDF is saved to your Downloads folder.
 
-The popup follows your browser language automatically (Indonesian or English).
+The popup language can be switched in the popup itself (globe icon, bottom-right): **Follow browser**, **Bahasa Indonesia**, or **English**. The choice is remembered.
 
 ### Repo structure
 
@@ -204,7 +204,7 @@ Butuh Chrome / Edge / Brave versi 116 ke atas.
 4. Klik **Scan halaman**, lalu **Simpan sebagai PDF**.
 5. PDF tersimpan di folder Download.
 
-Popup mengikuti bahasa browser secara otomatis (Indonesia atau Inggris).
+Bahasa popup bisa diganti langsung dari popup (ikon globe di kanan bawah): **Ikuti browser**, **Bahasa Indonesia**, atau **English**. Pilihan diingat.
 
 ### Struktur repo
 

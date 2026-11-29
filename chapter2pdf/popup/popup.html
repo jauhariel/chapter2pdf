@@ -50,6 +50,11 @@
       <path d="M20 4 11 13" />
       <path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" />
     </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17" />
+      <path d="M12 3.5c2.2 2.4 3.4 5.4 3.4 8.5s-1.2 6.1-3.4 8.5c-2.2-2.4-3.4-5.4-3.4-8.5S9.8 5.9 12 3.5z" />
+    </symbol>
   </svg>
 
   <header class="app-header">
@@ -130,11 +135,22 @@
   </section>
 
   <footer class="app-footer">
-    <button class="report-btn" id="reportBtn" type="button">
-      <svg class="icon report-icon"><use href="#i-report"></use></svg>
-      <span data-i18n="reportButton">Laporkan masalah</span>
-      <svg class="icon report-external"><use href="#i-external"></use></svg>
-    </button>
+    <div class="footer-row">
+      <button class="report-btn" id="reportBtn" type="button">
+        <svg class="icon report-icon"><use href="#i-report"></use></svg>
+        <span data-i18n="reportButton">Laporkan masalah</span>
+        <svg class="icon report-external"><use href="#i-external"></use></svg>
+      </button>
+
+      <label class="lang-pick" data-i18n-title="languageLabel">
+        <svg class="icon lang-icon"><use href="#i-globe"></use></svg>
+        <select id="langSelect" class="lang-select" data-i18n-aria="languageLabel">
+          <option value="auto" data-i18n="langAuto">Ikuti browser</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
     <p class="report-hint" id="reportHint" data-i18n="reportHint">Error, gambar tidak muncul, atau situs belum didukung</p>
   </footer>
 
