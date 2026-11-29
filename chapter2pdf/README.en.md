@@ -78,7 +78,7 @@ folder (the one containing `manifest.json`).
 The extension **can tell you itself** when a new version is available.
 
 **How to know there's a new version.** Open the popup — the top right shows the
-version currently installed (e.g. `v1.0.0`):
+version currently installed (e.g. `v1.1.0`):
 
 - New version exists → a green banner appears saying **"Version X.Y.Z
   available"** with a **Download** button that opens the latest Releases page.
@@ -523,10 +523,10 @@ The version is read from `manifest.json` automatically. Before a release:
 3. Test the zip: extract to an empty folder, then **Load unpacked** into Chrome.
 4. Create a tag and GitHub release, uploading the zip from `dist/` as an asset:
    ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   gh release create v1.0.0 dist/chapter2pdf-v1.0.0.zip \
-     --title "v1.0.0" --notes "First release."
+   git tag v1.1.0
+   git push origin v1.1.0
+   gh release create v1.1.0 dist/chapter2pdf-v1.1.0.zip \
+     --title "v1.1.0" --notes "Summary of changes."
    ```
 
 Technical note: the script uses `scripts/_zip_build.py` (Python's `zipfile`)
