@@ -421,6 +421,40 @@ membantu adalah nama situs dan pesan error yang muncul di popup.
 
 ---
 
+## Kompatibilitas browser
+
+**Saat ini hanya Chrome, Edge, dan Brave (Chromium) versi 116+.** Firefox dan
+Safari **belum didukung** — dan ini bukan soal perbedaan cara memasang,
+extension-nya memang tidak akan berfungsi di sana.
+
+Penyebabnya, dua API inti yang dipakai tidak ada di Firefox:
+
+| Yang dipakai | Status di Firefox |
+|---|---|
+| `chrome.offscreen` | **Tidak ada.** API ini hanya ada di Chromium. Tanpa ini, jsPDF dan canvas tidak punya tempat berjalan, sehingga PDF tidak bisa dibuat. |
+| `background.service_worker` | **Tidak didukung.** Firefox memakai `background.scripts` (event page) untuk MV3. |
+
+`declarativeNetRequest` (dipakai untuk menyuntik header Referer) sebenarnya
+sudah didukung Firefox, jadi bukan itu penghalangnya.
+
+**Kalau ingin menambah dukungan Firefox**, yang perlu dikerjakan:
+
+1. Tambahkan `background.scripts` di manifest (boleh berdampingan dengan
+   `service_worker` — Chrome memakai yang pertama yang dikenalnya, Firefox
+   memakai `scripts`).
+2. Pindahkan pembuatan PDF keluar dari `offscreen`. Pilihannya: membuat PDF
+   langsung di service worker/event page, atau membuka tab tersembunyi sebagai
+   pengganti offscreen. Ini perubahan arsitektur, bukan penyesuaian kecil.
+3. Ganti `chrome.*` menjadi namespace `browser.*` (atau sediakan shim), karena
+   Firefox memakai `browser.*` dengan promise.
+4. Uji ulang semua adapter, karena perilaku `host_permissions` dan
+   `declarativeNetRequest` sedikit berbeda.
+
+Belum ada rencana mengerjakannya. Kalau kamu butuh, buka
+[Issue](https://github.com/jauhariel/chapter2pdf/issues) supaya bisa dilacak.
+
+---
+
 ## Batasan yang diketahui
 
 - **Memori**: semua gambar disimpan sebagai dataURL di memori. Chapter sangat

@@ -454,6 +454,39 @@ still find images via DOM scan, though the order may be less accurate.
 
 ---
 
+## Browser compatibility
+
+**Currently Chrome, Edge, and Brave (Chromium) 116+ only.** Firefox and Safari
+are **not supported** — and this isn't just a matter of installing it
+differently; the extension genuinely won't work there.
+
+Two core APIs it relies on don't exist in Firefox:
+
+| Used here | Status in Firefox |
+|---|---|
+| `chrome.offscreen` | **Doesn't exist.** This API is Chromium-only. Without it, jsPDF and canvas have nowhere to run, so no PDF can be produced. |
+| `background.service_worker` | **Not supported.** Firefox uses `background.scripts` (event page) for MV3. |
+
+`declarativeNetRequest` (used to inject the Referer header) *is* supported in
+Firefox, so that's not the blocker.
+
+**If you want to add Firefox support**, here's what it takes:
+
+1. Add `background.scripts` to the manifest (it can coexist with
+   `service_worker` — Chrome picks the one it knows, Firefox uses `scripts`).
+2. Move PDF generation out of `offscreen`. Options: build the PDF directly in
+   the service worker/event page, or open a hidden tab as an offscreen
+   replacement. That's an architectural change, not a small tweak.
+3. Switch `chrome.*` to the `browser.*` namespace (or provide a shim), since
+   Firefox uses `browser.*` with promises.
+4. Re-test all adapters, because `host_permissions` and `declarativeNetRequest`
+   behave slightly differently.
+
+There are no plans to do this yet. If you need it, open an
+[Issue](https://github.com/jauhariel/chapter2pdf/issues) so it can be tracked.
+
+---
+
 ## Known limitations
 
 - **Memory**: all images are held as dataURLs in memory. Very long chapters
