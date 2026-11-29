@@ -87,11 +87,46 @@ disimpan di `chrome.storage.local`.
 > berfungsi penuh tanpa modul itu.
 
 **Langkah update.** Extension tidak bisa memperbarui dirinya sendiri (dipasang
-manual, bukan lewat Web Store), jadi dua langkah tetap perlu dilakukan:
+manual, bukan lewat Web Store), jadi satu langkah tetap perlu dilakukan manual.
+Ada dua cara:
 
-- **Dari rilis**: unduh zip terbaru → timpa isi folder lama hasil ekstrak →
-  klik tombol **reload** (⟳) pada card extension di `chrome://extensions`.
-- **Dari source**: `git pull` → klik **reload** pada card extension.
+**Cara otomatis (Windows, disarankan).** Jalankan script updater dari root repo:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\update.ps1
+```
+
+Script ini memeriksa rilis terbaru, mengunduh, memvalidasi, lalu menimpa folder
+extension. Pilihan lain:
+
+```powershell
+# hanya memeriksa, tidak mengubah apa pun
+powershell -ExecutionPolicy Bypass -File scripts\update.ps1 -CheckOnly
+
+# folder extension di lokasi lain
+powershell -ExecutionPolicy Bypass -File scripts\update.ps1 -Target "C:\Users\Me\Extensions\chapter2pdf"
+
+# paksa pasang walau versi sama / lebih lama
+powershell -ExecutionPolicy Bypass -File scripts\update.ps1 -Force
+```
+
+Setelah script selesai, buka `chrome://extensions` dan klik **reload** (⟳) pada
+card Chapter2PDF. Langkah itu tidak bisa diotomatiskan — Chrome hanya memuat
+ulang extension saat tombol reload diklik atau browser dijalankan ulang.
+
+Yang diamankan script ini:
+- Memvalidasi isi zip **sebelum** menyentuh folder lama (manifest harus valid
+  dan memang milik Chapter2PDF).
+- Mencadangkan folder lama; kalau pemasangan gagal, folder dipulihkan otomatis.
+- Menolak menurunkan versi kecuali diberi `-Force`.
+- **File pribadimu tidak dihapus.** Hanya file yang memang bagian dari
+  extension yang dibersihkan; file lain di folder itu dilaporkan dan
+  dibiarkan apa adanya.
+
+**Cara manual.** Unduh zip terbaru → timpa isi folder lama hasil ekstrak →
+klik **reload** pada card extension.
+
+**Dari source.** `git pull` → klik **reload** pada card extension.
 
 Setelah mengubah kode apa pun, **reload wajib dilakukan** — termasuk setelah
 menambah adapter baru. Kalau popup masih menampilkan perilaku lama, tutup popup

@@ -102,6 +102,7 @@ The popup language can be switched in the popup itself (globe icon, bottom-right
 │   └── shared/
 ├── scripts/
 │   ├── package.sh          builds the release zip
+│   ├── update.ps1          one-command updater (Windows)
 │   └── _zip_build.py       zip helper (correct path separators)
 ├── dist/                   build output (not committed)
 └── LICENSE
@@ -222,6 +223,7 @@ Bahasa popup bisa diganti langsung dari popup (ikon globe di kanan bawah): **Iku
 │   └── shared/
 ├── scripts/
 │   ├── package.sh          membuat zip rilis
+│   ├── update.ps1          updater sekali-jalan (Windows)
 │   └── _zip_build.py       helper zip (path separator yang benar)
 ├── dist/                   hasil build (tidak di-commit)
 └── LICENSE

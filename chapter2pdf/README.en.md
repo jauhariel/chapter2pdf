@@ -97,13 +97,46 @@ results are cached in `chrome.storage.local`.
 > `popup/popup.js`, then delete `shared/update-check.js`. The extension works
 > fully without that module.
 
-**Update steps.** The extension can't update itself (installed manually, not
-via the Web Store), so two steps are still needed:
+**Update steps.** The extension can't update itself (installed manually, not via
+the Web Store), so one step stays manual. Two options:
 
-- **From a release**: download the newest zip → overwrite the contents of your
-  existing extracted folder → click the **reload** (⟳) button on the extension
-  card in `chrome://extensions`.
-- **From source**: `git pull` → click **reload** on the extension card.
+**Automated (Windows, recommended).** Run the updater script from the repo root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\update.ps1
+```
+
+It checks the latest release, downloads, validates, then overwrites your
+extension folder. Other options:
+
+```powershell
+# check only, change nothing
+powershell -ExecutionPolicy Bypass -File scripts\update.ps1 -CheckOnly
+
+# extension folder somewhere else
+powershell -ExecutionPolicy Bypass -File scripts\update.ps1 -Target "C:\Users\Me\Extensions\chapter2pdf"
+
+# force install even if the version matches or is older
+powershell -ExecutionPolicy Bypass -File scripts\update.ps1 -Force
+```
+
+When the script finishes, open `chrome://extensions` and click **reload** (⟳) on
+the Chapter2PDF card. That part can't be automated — Chrome only reloads an
+extension when the reload button is clicked or the browser restarts.
+
+What the script safeguards:
+- Validates the zip contents **before** touching your old folder (the manifest
+  must be valid and genuinely belong to Chapter2PDF).
+- Backs up the old folder; if installation fails, it's restored automatically.
+- Refuses to downgrade unless `-Force` is given.
+- **Your personal files are never deleted.** Only files that are part of the
+  extension get cleaned up; anything else in that folder is reported and left
+  untouched.
+
+**Manual.** Download the newest zip → overwrite the contents of your existing
+extracted folder → click **reload** on the extension card.
+
+**From source.** `git pull` → click **reload** on the extension card.
 
 After changing any code, **a reload is mandatory** — including after adding a
 new adapter. If the popup still shows old behavior, close and reopen it.
