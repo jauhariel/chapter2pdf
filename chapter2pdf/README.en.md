@@ -23,11 +23,39 @@ automatically (Indonesian or English) via `_locales`.
 **Dedicated adapters** (the first six) give precise results: page order and
 count are guaranteed to match the source.
 
-**The generic adapter** handles every other site: it scans image elements,
-filters logos/icons/banners/ads by size, aspect ratio, filename, and storage
-directory, then orders the pages. It won't be perfect on sites with unusual
-structures (e.g. images drawn into `<canvas>`), but it works on the majority of
-comic sites.
+**The generic adapter** handles every other site and tries four strategies in
+order:
+
+1. **numbered attributes** (`id`, `data-page`) — the most accurate ordering
+2. **`alt="Page N"`** — for readers that number pages in the alt attribute
+3. **DOM scan** — all `<img>` + `background-image`, filtering ads/logos by
+   size, aspect ratio, filename, and storage directory
+4. **the site's internal API** — for SPAs that put no `<img>` in the HTML at
+   all. Only attempted on `/komik/read/<slug>/<chapter>` URLs, and only when
+   the three strategies above yield fewer than 2 images.
+
+It won't be perfect on sites with unusual structures (e.g. images drawn into
+`<canvas>`), but it works on the majority of comic sites.
+
+### Two common traps already handled
+
+**Images behind an image proxy.** Some sites wrap images in their own proxy, so
+every URL differs only in the query string:
+
+```
+https://cdn.example.test/proxy/image?url=https%3A%2F%2Fimg.origin.test%2F...1_part1.webp
+https://cdn.example.test/proxy/image?url=https%3A%2F%2Fimg.origin.test%2F...1_part2.webp
+```
+
+The filename is identical for all of them. Without accounting for the query
+string, every page is treated as a duplicate and the result collapses to
+**1 page**. Dedupe now includes the query when the filename is generic, while
+still ignoring the query for specific filenames so host mirrors are still
+detected as duplicates.
+
+**SPAs with no `<img>` in the HTML.** Some sites render images entirely through
+JavaScript, leaving the initial HTML with 0 `<img>`. The API detection in
+strategy 4 covers this case.
 
 ### Domain mirrors and fallback URLs
 

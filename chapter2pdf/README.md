@@ -20,11 +20,38 @@ Situs yang didukung saat ini:
 **Adapter khusus** (enam situs pertama) memberi hasil presisi: urutan dan
 jumlah halaman dijamin sesuai sumbernya.
 
-**Adapter umum** (`generic`) berlaku untuk semua situs lain: memindai seluruh
-elemen gambar, memfilter logo/ikon/banner/iklan berdasarkan ukuran, rasio, nama
-file, dan direktori penyimpanan, lalu menyusun gambar berurutan. Tidak menjamin
-sempurna untuk situs dengan struktur tidak lazim (mis. gambar dirender ke
-`<canvas>`), tapi sudah terpakai di mayoritas situs komik.
+**Adapter umum** (`generic`) berlaku untuk semua situs lain dan mencoba empat
+strategi berurutan:
+
+1. **atribut bernomor** (`id`, `data-page`) — urutan paling akurat
+2. **`alt="Page N"`** — untuk pembaca yang memberi nomor di atribut alt
+3. **scan DOM** — semua `<img>` + `background-image`, dengan filter iklan/logo
+   berdasarkan ukuran, rasio, nama file, dan direktori penyimpanan
+4. **API internal situs** — untuk SPA yang tidak menaruh `<img>` di HTML sama
+   sekali. Hanya dicoba pada pola URL `/komik/read/<slug>/<chapter>`, dan hanya
+   kalau tiga strategi di atas menghasilkan kurang dari 2 gambar.
+
+Tidak menjamin sempurna untuk situs dengan struktur tidak lazim (mis. gambar
+dirender ke `<canvas>`), tapi sudah terpakai di mayoritas situs komik.
+
+### Dua jebakan umum yang sudah ditangani
+
+**Gambar lewat image proxy.** Sebagian situs membungkus gambar dengan proxy
+sendiri, sehingga semua URL hanya berbeda di query string:
+
+```
+https://cdn.situs.test/proxy/image?url=https%3A%2F%2Fimg.asal.test%2F...1_part1.webp
+https://cdn.situs.test/proxy/image?url=https%3A%2F%2Fimg.asal.test%2F...1_part2.webp
+```
+
+Nama filenya sama semua. Tanpa memperhitungkan query string, seluruh halaman
+dianggap duplikat dan hasilnya jadi **1 halaman**. Sekarang dedupe menyertakan
+query saat nama file generik, tetapi tetap mengabaikan query untuk nama file
+spesifik supaya mirror host tetap terdeteksi sebagai duplikat.
+
+**SPA tanpa `<img>` di HTML.** Sebagian situs merender gambar sepenuhnya lewat
+JavaScript, sehingga HTML awal berisi 0 `<img>`. Deteksi API pada strategi ke-4
+menutup kasus ini.
 
 ---
 

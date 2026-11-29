@@ -317,15 +317,45 @@
 
     /**
      * Identitas sebuah URL gambar, dipakai untuk mendeteksi duplikat.
-     * Memakai nama file (basename) tanpa query. Kalau nama file terlalu umum
-     * (mis. "1.jpg"), fallback ke path lengkap agar tidak salah gabung.
+     *
+     * Masalah yang harus diselesaikan bersamaan:
+     *  1. Sebagian situs menyajikan halaman yang SAMA dari beberapa host mirror
+     *     (Komikindo: bukansiapasiapa.lol & amatipolanyatirudesainnya.lol).
+     *     Nama filenya identik, host berbeda → harus dianggap satu.
+     *  2. Sebagian situs membungkus gambar lewat proxy, sehingga SEMUA URL
+     *     hanya berbeda di query string, mis. /proxy/image?url=<url-asli>.
+     *     Nama filenya sama semua ("image") → tanpa query, semua halaman
+     *     jadi satu.
+     *
+     * Aturan:
+     *  - nama file spesifik (panjang, bukan nama generik) → pakai nama file
+     *    saja, supaya mirror host tetap terdeteksi sebagai duplikat.
+     *  - nama file generik (proxy, index, img, handler, dsb.) atau sangat pendek
+     *    → WAJIB sertakan query string, karena di situlah pembeda halamannya.
      */
     imageIdentity(url) {
       try {
         const u = new URL(url);
         const base = u.pathname.split("/").filter(Boolean).pop() || u.pathname;
-        // Nama file pendek/umum → sertakan host agar tidak salah dedupe
-        if (base.length < 12) return u.hostname + u.pathname;
+
+        // Nama file yang tidak membedakan halaman: terlalu pendek, atau khas
+        // endpoint proxy/handler.
+        const genericName =
+          base.length < 12 ||
+          /^(?:image|img|image-?proxy|img-?proxy|proxy|handler|serve|file|load|view|page|photo|thumb|imageproxy)\.[a-z0-9]+$/i.test(base);
+
+        // Query yang membedakan: buang parameter pelacak yang tidak mengubah
+        // isi gambar, sisanya dipertahankan.
+        const skip = /^(?:utm_|fbclid|gclid|_ga|ref|source|from)$/i;
+        const params = [...u.searchParams.entries()]
+          .filter(([k]) => !skip.test(k))
+          .sort(([a], [b]) => a.localeCompare(b));
+        const query = params.map(([k, v]) => `${k}=${v}`).join("&");
+
+        if (genericName) {
+          // Nama file tidak unik → host + path + query adalah identitasnya
+          return `${u.hostname}${u.pathname}?${query}`;
+        }
         return base;
       } catch {
         return url;
