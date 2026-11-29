@@ -80,10 +80,72 @@ body {
 }
 
 .version {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   font-family: "SF Mono", "Cascadia Mono", Consolas, monospace;
   font-size: 10.5px;
   color: var(--text-faint);
   letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+
+.version:hover {
+  background: var(--surface);
+  color: var(--text-dim);
+}
+
+.version:focus-visible {
+  outline: 2px solid #4f8cff;
+  outline-offset: 2px;
+}
+
+
+/* ---------- Banner update ---------- */
+.update-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  background: rgb(110 231 168 / 0.07);
+  border-bottom: 1px solid rgb(110 231 168 / 0.18);
+  color: var(--text);
+  font-size: 11.5px;
+  text-decoration: none;
+  transition: background 140ms var(--ease);
+}
+
+.update-banner:hover {
+  background: rgb(110 231 168 / 0.12);
+}
+
+.update-banner:focus-visible {
+  outline: 2px solid #4f8cff;
+  outline-offset: -2px;
+}
+
+.update-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ok);
+}
+
+.update-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.update-cta {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--ok);
+  letter-spacing: -0.005em;
 }
 
 /* ---------- Detect ---------- */

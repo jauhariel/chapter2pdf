@@ -2,6 +2,7 @@
 
 import { CONTENT_FILES } from "../shared/sites.js";
 import { sleep } from "../shared/util.js";
+import { checkForUpdate } from "../shared/update-check.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -20,6 +21,9 @@ const siteBadge = $("siteBadge");
 const siteDot = $("siteDot");
 const detectMeta = $("detectMeta");
 const versionEl = $("version");
+const versionTextEl = $("versionText");
+const updateBanner = $("updateBanner");
+const updateTextEl = $("updateText");
 
 let scanned = []; // URL gambar hasil scan
 let scannedSite = null;
@@ -305,13 +309,50 @@ function fetchImageViaBackground(url, pageUrl) {
 }
 
 // ---------- init ----------
-function showVersion() {
+function currentVersion() {
   try {
-    versionEl.textContent = "v" + chrome.runtime.getManifest().version;
+    return chrome.runtime.getManifest().version;
   } catch {
-    versionEl.textContent = "";
+    return "0.0.0";
   }
 }
 
+function showVersion() {
+  const v = currentVersion();
+  versionTextEl.textContent = "v" + v;
+}
+
+/**
+ * Cek versi terbaru lalu tampilkan banner kalau ada update.
+ * Kegagalan jaringan tidak ditampilkan sebagai error — hanya tidak muncul.
+ */
+async function refreshUpdateStatus({ force = false } = {}) {
+  versionEl.disabled = true;
+  try {
+    const res = await checkForUpdate(currentVersion(), { force });
+    versionEl.disabled = false;
+
+    if (res.status === "update") {
+      updateTextEl.textContent = `Versi ${res.latest} tersedia`;
+      updateBanner.hidden = false;
+      versionEl.title = `v${res.current} — versi ${res.latest} tersedia`;
+    } else if (res.status === "latest") {
+      updateBanner.hidden = true;
+      versionEl.title = `v${res.current} — versi terbaru`;
+    } else {
+      // status tidak diketahui (offline / rate limit)
+      updateBanner.hidden = true;
+      versionEl.title = `v${res.current} — gagal memeriksa update`;
+    }
+  } catch {
+    versionEl.disabled = false;
+    versionEl.title = "Gagal memeriksa update";
+  }
+}
+
+// Klik versi = paksa cek ulang (abaikan cache)
+versionEl.addEventListener("click", () => refreshUpdateStatus({ force: true }));
+
 showVersion();
 detectSite();
+refreshUpdateStatus();

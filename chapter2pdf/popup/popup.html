@@ -36,6 +36,11 @@
       <path d="M12 10v3.8" />
       <circle cx="12" cy="17.4" r=".7" fill="currentColor" stroke="none" />
     </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3.5v9.5" />
+      <path d="m8.2 9.4 3.8 3.8 3.8-3.8" />
+      <path d="M4.5 16.5v2.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.2" />
+    </symbol>
   </svg>
 
   <header class="app-header">
@@ -43,8 +48,18 @@
       <svg class="icon brand-mark"><use href="#i-mark"></use></svg>
       <span class="brand-name">Chapter2PDF</span>
     </div>
-    <span class="version" id="version"></span>
+    <button class="version" id="version" type="button" title="Periksa update">
+      <span id="versionText"></span>
+    </button>
   </header>
+
+  <a class="update-banner" id="updateBanner" hidden
+     href="https://github.com/jauhariel/chapter2pdf/releases/latest"
+     target="_blank" rel="noopener">
+    <svg class="icon update-icon"><use href="#i-download"></use></svg>
+    <span class="update-text" id="updateText"></span>
+    <span class="update-cta">Unduh</span>
+  </a>
 
   <section class="detect">
     <div class="detect-main">

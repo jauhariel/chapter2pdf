@@ -60,13 +60,42 @@ Lalu di `chrome://extensions` → **Load unpacked** → pilih folder
 
 ### Update ke versi baru
 
-- **Dari rilis**: timpa isi folder lama dengan hasil ekstrak zip baru, lalu
+Extension ini **bisa memberi tahu sendiri** kalau ada versi baru.
+
+**Cara tahu ada versi baru.** Buka popup — di kanan atas ada nomor versi yang
+sedang terpasang (mis. `v1.0.0`):
+
+- Ada versi baru → muncul banner hijau **"Versi X.Y.Z tersedia"** dengan tombol
+  **Unduh** yang langsung membuka halaman Releases terbaru.
+- Sudah terbaru → tidak ada banner. Arahkan kursor ke nomor versi untuk melihat
+  keterangannya.
+- Gagal memeriksa (offline / diblokir) → tidak ada banner, keterangan di
+  tooltip menyebut gagal memeriksa. Fungsi utama tetap berjalan seperti biasa.
+
+Klik nomor versi untuk **memaksa cek ulang** (melewati cache). Pemeriksaan
+otomatis dibatasi sekali per 6 jam agar tidak kena rate limit GitHub; hasilnya
+disimpan di `chrome.storage.local`.
+
+> Pemeriksaan update hanya memanggil `GET api.github.com/repos/.../releases/latest`
+> tanpa mengirim data apa pun tentang kamu. Kalau tidak diinginkan, hapus baris
+> `import { checkForUpdate }` dan pemanggilan `refreshUpdateStatus()` di
+> `popup/popup.js`, lalu hapus `shared/update-check.js`. Extension tetap
+> berfungsi penuh tanpa modul itu.
+
+**Langkah update.** Extension tidak bisa memperbarui dirinya sendiri (dipasang
+manual, bukan lewat Web Store), jadi dua langkah tetap perlu dilakukan:
+
+- **Dari rilis**: unduh zip terbaru → timpa isi folder lama hasil ekstrak →
   klik tombol **reload** (⟳) pada card extension di `chrome://extensions`.
-- **Dari source**: `git pull`, lalu klik **reload** pada card extension.
+- **Dari source**: `git pull` → klik **reload** pada card extension.
 
 Setelah mengubah kode apa pun, **reload wajib dilakukan** — termasuk setelah
 menambah adapter baru. Kalau popup masih menampilkan perilaku lama, tutup popup
 lalu buka lagi.
+
+**Cek versi terpasang.** Nomor versi di popup diambil langsung dari
+`manifest.json`. Kamu juga bisa melihatnya di card extension pada
+`chrome://extensions`.
 
 ### Kalau gagal dipasang
 
