@@ -171,7 +171,9 @@ chapter2pdf/
 │
 ├── shared/                     dipakai popup + background (ES module)
 │   ├── sites.js                daftar file content script (urutan penting)
-│   └── util.js                 sanitizeFilename, sleep, blobToDataUrl
+│   ├── util.js                 sanitizeFilename, sleep, blobToDataUrl
+│   ├── update-check.js         cek versi terbaru dari GitHub Releases
+│   └── report.js               penyusun draft laporan masalah
 │
 ├── lib/
 │   └── jspdf.umd.min.js
@@ -391,6 +393,29 @@ scan mulai gagal:
 
 **Semua situs** — kalau struktur berubah total, `generic.js` biasanya tetap
 menemukan gambar lewat scan DOM, hanya mungkin urutannya kurang tepat.
+
+---
+
+## Melaporkan masalah
+
+Kalau ada yang tidak berjalan — scan gagal, gambar tidak muncul, urutan salah,
+atau situs belum didukung — gunakan tombol **Laporkan masalah** di bagian bawah
+popup. Tombol itu membuka halaman GitHub Issues dengan laporan **sudah terisi
+otomatis**:
+
+- judul singkat (mis. `[Bug] Scan gagal di Komiku`)
+- template langkah mengulang yang tinggal kamu isi
+- diagnostik: versi extension, versi Chrome, sistem operasi, situs, adapter
+  yang terdeteksi, jumlah halaman hasil scan, dan pesan error terakhir
+
+Yang **tidak** dikirim: URL halaman lengkap (hanya hostname, karena URL chapter
+bisa memuat judul bacaan seseorang), cookie, isi halaman, atau data pribadi
+lainnya. Tidak ada yang terkirim otomatis — kamu masih melihat dan bisa mengubah
+laporan sebelum menekan **Submit new issue** di GitHub.
+
+Melaporkan lewat jalur lain juga boleh: buka
+[Issues](https://github.com/jauhariel/chapter2pdf/issues) langsung. Yang paling
+membantu adalah nama situs dan pesan error yang muncul di popup.
 
 ---
 

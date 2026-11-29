@@ -47,7 +47,13 @@ lebih dulu agar semua halaman terambil, bukan hanya yang terlihat di layar.
 Mulai dari resolusi penuh (default) sampai versi kompak untuk hemat ruang.
 Format WebP dan AVIF otomatis dikonversi dengan benar.
 
-**5. Ringan dan lokal.**
+**5. Lapor masalah langsung dari popup.**
+Ada tombol **Laporkan masalah** yang membuka GitHub Issues dengan laporan
+sudah terisi: versi, situs, adapter, dan pesan error ikut serta — tidak perlu
+menyalin informasi teknis manual. Hanya hostname situs yang disertakan, bukan
+URL chapter lengkap.
+
+**6. Ringan dan lokal.**
 Semua proses berjalan di browser-mu. Tidak ada server perantara, tidak ada
 akun, dan tidak ada data yang dikirim ke mana pun. Gambar hanya diambil dari
 situs yang sedang kamu buka.

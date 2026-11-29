@@ -3,6 +3,7 @@
 import { CONTENT_FILES } from "../shared/sites.js";
 import { sleep } from "../shared/util.js";
 import { checkForUpdate } from "../shared/update-check.js";
+import { buildIssueDraft } from "../shared/report.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -24,10 +25,23 @@ const versionEl = $("version");
 const versionTextEl = $("versionText");
 const updateBanner = $("updateBanner");
 const updateTextEl = $("updateText");
+const reportBtn = $("reportBtn");
 
 let scanned = []; // URL gambar hasil scan
 let scannedSite = null;
 let scannedFallbacks = {}; // url utama -> [url cadangan, ...]
+
+// Konteks terakhir, dipakai untuk mengisi laporan masalah otomatis.
+const lastRun = {
+  mode: null,        // "detect" | "scan" | "download"
+  error: null,       // pesan error terakhir
+  siteId: null,
+  siteLabel: null,
+  pageUrl: null,
+  isChapterPage: null,
+  pageCount: 0,
+  expected: 0,
+};
 
 // ---------- UI helpers ----------
 
@@ -105,6 +119,9 @@ async function detectSite() {
   setSite("Memeriksa", "busy", "Mendeteksi situs pada tab aktif.");
   try {
     const tab = await getActiveTab();
+    lastRun.mode = "detect";
+    lastRun.pageUrl = tab && tab.url ? tab.url : null;
+
     if (!tab || !/^https?:/i.test(tab.url || "")) {
       setSite("Bukan halaman web", "unknown", "Buka halaman chapter komik terlebih dahulu.");
       return;
@@ -117,6 +134,10 @@ async function detectSite() {
       setSite("Tidak dikenali", "unknown", "Adapter tidak merespons.");
       return;
     }
+
+    lastRun.siteId = info.site || null;
+    lastRun.siteLabel = info.siteLabel || null;
+    lastRun.isChapterPage = info.isChapterPage !== false;
 
     if (info.isChapterPage === false) {
       setSite(`${info.siteLabel}`, "unknown", "Ini bukan halaman chapter. Buka chapter-nya dulu.");
@@ -144,10 +165,17 @@ scanBtn.addEventListener("click", async () => {
 
   try {
     const tab = await getActiveTab();
+    lastRun.mode = "scan";
+    lastRun.error = null;
+    lastRun.pageCount = 0;
+    lastRun.expected = 0;
+
     if (!tab || !/^https?:/i.test(tab.url || "")) {
+      lastRun.error = "Tab bukan halaman web";
       setStatus("Tab ini bukan halaman web.", "error");
       return;
     }
+    lastRun.pageUrl = tab.url;
 
     setStatus("Memindai halaman…", "busy");
     const payload = {
@@ -171,16 +199,22 @@ scanBtn.addEventListener("click", async () => {
     scanned = res.urls || [];
     scannedSite = res.site || null;
     scannedFallbacks = res.fallbacks || {};
+    lastRun.siteId = scannedSite;
+    lastRun.siteLabel = res.siteLabel || null;
+    lastRun.pageCount = scanned.length;
+    lastRun.expected = res.expected || 0;
     if (res.siteLabel) {
       setSite(res.siteLabel, scannedSite === "generic" ? "unknown" : "known");
     }
 
     if (scanned.length === 0) {
+      lastRun.error = "Tidak ada gambar ditemukan";
       setStatus("Tidak ada gambar ditemukan. Pastikan ini halaman chapter dan gambarnya sudah termuat.", "error");
       return;
     }
 
     if (res.expected && scanned.length < res.expected) {
+      lastRun.error = `Hanya ${scanned.length} dari ${res.expected} halaman terdeteksi`;
       setStatus(
         `${scanned.length} dari ${res.expected} halaman terdeteksi. Coba scan ulang dengan lazy-load aktif.`,
         "error"
@@ -191,6 +225,7 @@ scanBtn.addEventListener("click", async () => {
 
     downloadBtn.disabled = false;
   } catch (e) {
+    lastRun.error = e.message;
     setStatus(e.message, "error");
   } finally {
     scanBtn.disabled = false;
@@ -202,9 +237,12 @@ downloadBtn.addEventListener("click", async () => {
   if (scanned.length === 0) return;
   downloadBtn.disabled = true;
   scanBtn.disabled = true;
+  lastRun.mode = "download";
+  lastRun.error = null;
 
   try {
     const tab = await getActiveTab();
+    lastRun.pageUrl = tab.url;
     const title = buildTitle(tab.title, scannedSite);
 
     setStatus(`Mengambil gambar 0/${scanned.length}…`, "busy");
@@ -281,6 +319,7 @@ downloadBtn.addEventListener("click", async () => {
     scanned = [];
     downloadBtn.disabled = true;
   } catch (e) {
+    lastRun.error = e.message;
     setStatus(e.message, "error");
     hideProgress();
   } finally {
@@ -352,6 +391,28 @@ async function refreshUpdateStatus({ force = false } = {}) {
 
 // Klik versi = paksa cek ulang (abaikan cache)
 versionEl.addEventListener("click", () => refreshUpdateStatus({ force: true }));
+
+// ---------- Lapor masalah ----------
+/**
+ * Buka GitHub Issues dengan laporan yang sudah terisi: judul, langkah
+ * mengulang, dan diagnostik (versi, situs, adapter, pesan error).
+ * Tidak ada data yang terkirim otomatis — pengguna menekan "Submit" di GitHub.
+ */
+reportBtn.addEventListener("click", () => {
+  const draft = buildIssueDraft({
+    version: currentVersion(),
+    siteId: lastRun.siteId,
+    siteLabel: lastRun.siteLabel,
+    pageUrl: lastRun.pageUrl,
+    mode: lastRun.mode,
+    error: lastRun.error,
+    pageCount: lastRun.pageCount,
+    expected: lastRun.expected,
+    isChapterPage: lastRun.isChapterPage,
+  });
+
+  chrome.tabs.create({ url: draft.url });
+});
 
 showVersion();
 detectSite();
