@@ -27,6 +27,7 @@ what the site reports:
 | **Komikindo** (komikindo.ch) | `/media/…/chapter-…/` path + `data-fallbacks` | 19/19 pages |
 | **VoraToon** (voratoon.co) | `img` under `/wp-content/img/` + number from `alt` | 23/23 pages |
 | **Kiryuu** (v7.kiryuu.to) | `[data-image-data]` container + number from filename | 71/71 pages |
+| **MangaDex** (mangadex.org) | the site's own `at-home/server` API | 12/12, 20/20 pages |
 | **Doujindesu** | `ts_reader` reader config | accurate |
 
 Sites without a dedicated adapter **still work** through the generic adapter:
@@ -148,6 +149,7 @@ di situs:
 | **Komikindo** (komikindo.ch) | path `/media/…/chapter-…/` + `data-fallbacks` | 19/19 halaman |
 | **VoraToon** (voratoon.co) | `img` path `/wp-content/img/` + nomor dari `alt` | 23/23 halaman |
 | **Kiryuu** (v7.kiryuu.to) | wadah `[data-image-data]` + nomor dari nama file | 71/71 halaman |
+| **MangaDex** (mangadex.org) | API resmi `at-home/server` | 12/12, 20/20 halaman |
 | **Doujindesu** | config pembaca `ts_reader` | akurat |
 
 Situs yang belum punya adapter **tetap bisa dipakai** lewat adapter umum:

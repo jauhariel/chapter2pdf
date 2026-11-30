@@ -18,9 +18,10 @@ automatically (Indonesian or English) via `_locales`.
 | Shinigami (shinigami.to / *.shinigami.mx) | `shinigami` | REST API `chapter/detail` |
 | VoraToon (voratoon.co / 13.voratoon.com) | `voratoon` | `img` under `/wp-content/img/` + number from `alt` |
 | Kiryuu (v7.kiryuu.to) | `kiryuu` | `[data-image-data]` container + number from filename |
+| MangaDex (mangadex.org) | `mangadex` | REST API `at-home/server` |
 | Other sites | `generic` | automatic DOM scan fallback |
 
-**Dedicated adapters** (the first six) give precise results: page order and
+**Dedicated adapters** (the first seven) give precise results: page order and
 count are guaranteed to match the source.
 
 **The generic adapter** handles every other site and tries four strategies in
@@ -260,6 +261,7 @@ chapter2pdf/
 │       ├── shinigami.js       API-based (SPA, no image DOM)
 │       ├── voratoon.js        /wp-content/img/ + number from alt
 │       ├── kiryuu.js          [data-image-data] container + filename number
+│       ├── mangadex.js        API-based (at-home/server)
 │       └── generic.js          fallback, registered last
 │
 ├── offscreen/                  where jsPDF & canvas run
@@ -549,6 +551,39 @@ scanning starts failing:
   - `kiryuu.io` → a **gateway page** with domain/app choices and no chapter
     images. `isChapterPage` returns `false` here.
 - Chapter URL: `/manga/<title>/chapter-<number>.<id>/`.
+
+**MangaDex** — `content/adapters/mangadex.js`
+- This site is an SPA, so the chapter page HTML contains no image URLs at all.
+  The adapter uses the official public API — **no scrolling or auto-next
+  needed**, because the full page list arrives in one response:
+  ```
+  GET https://api.mangadex.org/chapter/{chapterId}          → metadata
+  GET https://api.mangadex.org/at-home/server/{chapterId}   → page list
+  ```
+- `at-home` response shape:
+  ```
+  { baseUrl: "https://<node>.mangadex.network",
+    chapter: { hash: "2591970d…",
+               data:      ["1-<hash>.png", …],   // full quality, ordered
+               dataSaver: ["1-<hash>.jpg", …] }} // data-saver, same order
+  ```
+- Image URL = `baseUrl + /data/ + hash + / + data[i]`
+  (data-saver: `/data-saver/` + `dataSaver[i]`).
+- `data` and `dataSaver` are index-aligned, so data-saver is passed on as
+  per-page `fallbacksByUrl` — if the full-quality node fails, the popup fetches
+  the same page at lower quality instead of dropping it.
+- The `chapter/{id}` call runs first to detect **external chapters**
+  (`externalUrl` set, e.g. One Piece on MANGA Plus or Solo Leveling on
+  Webnovel). Those have no images on MangaDex, and the adapter says so clearly
+  instead of reporting "0 pages".
+- The chapter ID is taken **only** from the `/chapter/<uuid>` segment. Title
+  pages (`/title/<uuid>`) deliberately don't match, so the popup shows
+  "not a chapter page" rather than an API 404.
+- `baseUrl` is guaranteed valid for 15 minutes — enough for one scan + download.
+- The image CDN does not require a Referer, and `access-control-allow-origin`
+  echoes the caller's Origin, so fetching from the content script works. The
+  background DNR path remains as a fallback.
+- at-home allows 40 requests/minute; the adapter uses 2 per scan.
 
 **All sites** — if the structure changes completely, `generic.js` will usually
 still find images via DOM scan, though the order may be less accurate.

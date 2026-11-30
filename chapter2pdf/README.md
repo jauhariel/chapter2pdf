@@ -15,9 +15,10 @@ Situs yang didukung saat ini:
 | Shinigami (shinigami.to / *.shinigami.mx) | `shinigami` | REST API `chapter/detail` |
 | VoraToon (voratoon.co / 13.voratoon.com) | `voratoon` | `img` path `/wp-content/img/` + nomor dari `alt` |
 | Kiryuu (v7.kiryuu.to) | `kiryuu` | wadah `[data-image-data]` + nomor dari nama file |
+| MangaDex (mangadex.org) | `mangadex` | REST API `at-home/server` |
 | Situs lain | `generic` | fallback otomatis (scan DOM) |
 
-**Adapter khusus** (enam situs pertama) memberi hasil presisi: urutan dan
+**Adapter khusus** (tujuh situs pertama) memberi hasil presisi: urutan dan
 jumlah halaman dijamin sesuai sumbernya.
 
 **Adapter umum** (`generic`) berlaku untuk semua situs lain dan mencoba empat
@@ -254,6 +255,7 @@ chapter2pdf/
 │       ├── shinigami.js       berbasis API (SPA, tanpa DOM gambar)
 │       ├── voratoon.js        img /wp-content/img/ + nomor dari alt
 │       ├── kiryuu.js          wadah [data-image-data] + nomor file
+│       ├── mangadex.js        berbasis API (at-home/server)
 │       └── generic.js          fallback, didaftarkan paling akhir
 │
 ├── offscreen/                  tempat jsPDF & canvas berjalan
@@ -504,6 +506,39 @@ scan mulai gagal:
   - `kiryuu.io` → **halaman gerbang** berisi pilihan domain/app, tanpa gambar
     chapter. `isChapterPage` mengembalikan `false` di sini.
 - URL chapter: `/manga/<judul>/chapter-<nomor>.<id>/`.
+
+**MangaDex** — `content/adapters/mangadex.js`
+- Situs ini SPA, jadi HTML halaman chapter tidak memuat URL gambar sama sekali.
+  Adapter memakai API publik resmi — **tidak perlu scroll atau auto-next**,
+  karena daftar seluruh halaman dikirim dalam satu respons:
+  ```
+  GET https://api.mangadex.org/chapter/{chapterId}          → metadata
+  GET https://api.mangadex.org/at-home/server/{chapterId}   → daftar halaman
+  ```
+- Bentuk respons at-home:
+  ```
+  { baseUrl: "https://<node>.mangadex.network",
+    chapter: { hash: "2591970d…",
+               data:      ["1-<hash>.png", …],   // kualitas penuh, urut
+               dataSaver: ["1-<hash>.jpg", …] }} // kualitas hemat, urut sama
+  ```
+- URL gambar = `baseUrl + /data/ + hash + / + data[i]`
+  (kualitas hemat: `/data-saver/` + `dataSaver[i]`).
+- `data` dan `dataSaver` sejajar indeksnya, jadi data-saver diteruskan sebagai
+  `fallbacksByUrl` per halaman — kalau node kualitas penuh gagal, popup
+  otomatis mengambil versi hemat halaman yang sama.
+- Panggilan `chapter/{id}` dilakukan lebih dulu untuk mendeteksi **chapter
+  eksternal** (`externalUrl` terisi, mis. One Piece di MANGA Plus atau Solo
+  Leveling di Webnovel). Chapter seperti ini tidak punya gambar di MangaDex,
+  dan adapter memberi pesan yang menjelaskan itu alih-alih "0 halaman".
+- Chapter ID diambil **hanya** dari segmen `/chapter/<uuid>`. Halaman judul
+  (`/title/<uuid>`) sengaja tidak lolos, supaya popup menampilkan "bukan
+  halaman chapter" dan bukan error API 404.
+- `baseUrl` dijamin valid 15 menit — cukup untuk satu scan + unduh.
+- CDN gambar tidak mewajibkan Referer, dan `access-control-allow-origin`
+  menggemakan Origin pemanggil, jadi fetch dari content script berhasil.
+  Jalur background (DNR) tetap tersedia sebagai cadangan.
+- Batas at-home 40 permintaan/menit; adapter hanya memakai 2 per scan.
 
 **Semua situs** — kalau struktur berubah total, `generic.js` biasanya tetap
 menemukan gambar lewat scan DOM, hanya mungkin urutannya kurang tepat.
