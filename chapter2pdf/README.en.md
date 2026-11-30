@@ -20,9 +20,10 @@ automatically (Indonesian or English) via `_locales`.
 | Kiryuu (v7.kiryuu.to) | `kiryuu` | `[data-image-data]` container + number from filename |
 | MangaDex (mangadex.org) | `mangadex` | REST API `at-home/server` |
 | Weeb Central (weebcentral.com) | `weebcentral` | `chapter-images` endpoint |
+| Mangapill (mangapill.com) | `mangapill` | `img.js-page[data-src]` + number from `alt` |
 | Other sites | `generic` | automatic DOM scan fallback |
 
-**Dedicated adapters** (the first eight) give precise results: page order and
+**Dedicated adapters** (the first nine) give precise results: page order and
 count are guaranteed to match the source.
 
 **The generic adapter** handles every other site and tries four strategies in
@@ -264,6 +265,7 @@ chapter2pdf/
 │       ├── kiryuu.js          [data-image-data] container + filename number
 │       ├── mangadex.js        API-based (at-home/server)
 │       ├── weebcentral.js     endpoint-based (chapter-images)
+│       ├── mangapill.js       img.js-page[data-src] + number from alt
 │       └── generic.js          fallback, registered last
 │
 ├── offscreen/                  where jsPDF & canvas run
@@ -616,6 +618,28 @@ scanning starts failing:
 - Deleted chapters answer with a 307 to `/404`; `fetch` follows it, leaving the
   final status at 200. The adapter checks the final URL so the message is
   clear instead of "0 pages".
+
+**Mangapill** — `content/adapters/mangapill.js`
+- The chapter page is server-rendered: every page URL is already in the initial
+  HTML, so `autoScroll: false` and no extra API is needed.
+- `img.js-page` is the **only `<img>`** on a chapter page (verified: 15 `<img>`
+  tags, all `js-page`). The directory filter stays as a safety net in case the
+  site's class changes.
+- The real URL lives in `data-src`; `src` is intentionally empty until the
+  site's lazy-loader fills it. The adapter therefore reads `data-src` first, so
+  the page list can be collected without the images ever loading.
+- Page numbers appear in two consistent places: the filename prefix
+  (`1.png`, `14.jpeg`) and the end of `alt` ("… Page 14"). The adapter uses
+  `alt` first, the filename as a fallback. Extensions can be `png` **or**
+  `jpeg`.
+- The `cdn.readdetectiveconan.com` CDN **requires a Referer from mangapill.com**
+  (no Referer → 403, `https://example.com/` → 403, `https://mangapill.com/` →
+  200). Fetching from the page context already sends the right Referer; if that
+  fails, the background path injects it via DNR. This CDN also sends no CORS
+  headers.
+- Some pages are genuinely almost blank: the file is still a valid JPEG with
+  correct dimensions (784×1145) even when it is under 2 KB. Do not discard
+  images based on file size.
 
 **All sites** — if the structure changes completely, `generic.js` will usually
 still find images via DOM scan, though the order may be less accurate.

@@ -17,9 +17,10 @@ Situs yang didukung saat ini:
 | Kiryuu (v7.kiryuu.to) | `kiryuu` | wadah `[data-image-data]` + nomor dari nama file |
 | MangaDex (mangadex.org) | `mangadex` | REST API `at-home/server` |
 | Weeb Central (weebcentral.com) | `weebcentral` | endpoint `chapter-images` |
+| Mangapill (mangapill.com) | `mangapill` | `img.js-page[data-src]` + nomor dari `alt` |
 | Situs lain | `generic` | fallback otomatis (scan DOM) |
 
-**Adapter khusus** (delapan situs pertama) memberi hasil presisi: urutan dan
+**Adapter khusus** (sembilan situs pertama) memberi hasil presisi: urutan dan
 jumlah halaman dijamin sesuai sumbernya.
 
 **Adapter umum** (`generic`) berlaku untuk semua situs lain dan mencoba empat
@@ -258,6 +259,7 @@ chapter2pdf/
 │       ├── kiryuu.js          wadah [data-image-data] + nomor file
 │       ├── mangadex.js        berbasis API (at-home/server)
 │       ├── weebcentral.js     berbasis endpoint (chapter-images)
+│       ├── mangapill.js       img.js-page[data-src] + nomor dari alt
 │       └── generic.js          fallback, didaftarkan paling akhir
 │
 ├── offscreen/                  tempat jsPDF & canvas berjalan
@@ -569,6 +571,27 @@ scan mulai gagal:
 - Chapter yang sudah dihapus dijawab dengan 307 ke `/404`; `fetch` mengikuti
   redirect itu sehingga status akhirnya tetap 200. Adapter memeriksa URL akhir
   supaya pesannya jelas, bukan "0 halaman".
+
+**Mangapill** — `content/adapters/mangapill.js`
+- Halaman chapter server-rendered: seluruh URL halaman sudah ada di HTML awal,
+  jadi `autoScroll: false` dan tidak perlu API tambahan.
+- `img.js-page` adalah **satu-satunya `<img>`** di halaman chapter (diuji: 15
+  `<img>`, semuanya `js-page`). Filter direktori tetap dipakai sebagai jaring
+  pengaman kalau kelas situs berubah.
+- URL asli ada di `data-src`; `src` sengaja kosong sampai lazy-loader situs
+  mengisinya. Karena itu adapter membaca `data-src` lebih dulu — daftar halaman
+  bisa diambil tanpa gambar benar-benar termuat.
+- Nomor halaman tersedia di dua tempat yang konsisten: awalan nama file
+  (`1.png`, `14.jpeg`) dan akhir `alt` ("… Page 14"). Adapter memakai `alt`,
+  lalu nama file sebagai cadangan. Ekstensi bisa `png` **atau** `jpeg`.
+- CDN `cdn.readdetectiveconan.com` **mewajibkan Referer dari mangapill.com**
+  (tanpa Referer → 403, dengan `https://example.com/` → 403, dengan
+  `https://mangapill.com/` → 200). Fetch dari konteks halaman sudah membawa
+  Referer yang benar; kalau gagal, jalur background menyuntik Referer via DNR.
+  CDN ini juga tidak mengirim header CORS.
+- Sebagian halaman memang nyaris kosong: file tetap JPEG valid dengan dimensi
+  benar (784×1145) walau ukurannya di bawah 2 KB. Jangan membuang gambar
+  berdasarkan ukuran file.
 
 **Semua situs** — kalau struktur berubah total, `generic.js` biasanya tetap
 menemukan gambar lewat scan DOM, hanya mungkin urutannya kurang tepat.

@@ -29,6 +29,7 @@ what the site reports:
 | **Kiryuu** (v7.kiryuu.to) | `[data-image-data]` container + number from filename | 71/71 pages |
 | **MangaDex** (mangadex.org) | the site's own `at-home/server` API | 12/12, 20/20 pages |
 | **Weeb Central** (weebcentral.com) | the site's own `chapter-images` endpoint | 15/15, 17/17, 24/24 pages |
+| **Mangapill** (mangapill.com) | `img.js-page[data-src]` + page number from `alt` | 15/15, 38/38 pages |
 | **Doujindesu** | `ts_reader` reader config | accurate |
 
 Sites without a dedicated adapter **still work** through the generic adapter:
@@ -152,6 +153,7 @@ di situs:
 | **Kiryuu** (v7.kiryuu.to) | wadah `[data-image-data]` + nomor dari nama file | 71/71 halaman |
 | **MangaDex** (mangadex.org) | API resmi `at-home/server` | 12/12, 20/20 halaman |
 | **Weeb Central** (weebcentral.com) | endpoint `chapter-images` situs | 15/15, 17/17, 24/24 halaman |
+| **Mangapill** (mangapill.com) | `img.js-page[data-src]` + nomor dari `alt` | 15/15, 38/38 halaman |
 | **Doujindesu** | config pembaca `ts_reader` | akurat |
 
 Situs yang belum punya adapter **tetap bisa dipakai** lewat adapter umum:
