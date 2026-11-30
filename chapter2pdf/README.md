@@ -19,9 +19,10 @@ Situs yang didukung saat ini:
 | Weeb Central (weebcentral.com) | `weebcentral` | endpoint `chapter-images` |
 | Mangapill (mangapill.com) | `mangapill` | `img.js-page[data-src]` + nomor dari `alt` |
 | Mgeko (mgeko.cc) | `mgeko` | `img.mgr-page` + path `/comic/<slug>/chapter-<n>/` |
+| Manga Read (mangaread.org) | `mangaread` | `.reading-content` + `img[id="image-N"]` |
 | Situs lain | `generic` | fallback otomatis (scan DOM) |
 
-**Adapter khusus** (sepuluh situs pertama) memberi hasil presisi: urutan dan
+**Adapter khusus** (sebelas situs pertama) memberi hasil presisi: urutan dan
 jumlah halaman dijamin sesuai sumbernya.
 
 **Adapter umum** (`generic`) berlaku untuk semua situs lain dan mencoba empat
@@ -262,6 +263,7 @@ chapter2pdf/
 │       ├── weebcentral.js     berbasis endpoint (chapter-images)
 │       ├── mangapill.js       img.js-page[data-src] + nomor dari alt
 │       ├── mgeko.js           img.mgr-page + path /comic/<slug>/chapter-<n>/
+│       ├── mangaread.js       .reading-content + img[id="image-N"]
 │       └── generic.js          fallback, didaftarkan paling akhir
 │
 ├── offscreen/                  tempat jsPDF & canvas berjalan
@@ -614,6 +616,27 @@ scan mulai gagal:
   server lain). Yang stabil adalah path `/sv2/comic/<slug>/chapter-<n>/`.
 - CDN tidak mewajibkan Referer (diuji: 200 tanpa Referer) dan tidak mengirim
   header CORS, jadi gambar diambil lewat jalur background.
+
+**Manga Read** — `content/adapters/mangaread.js`
+- WordPress + theme Madara, server-rendered: seluruh URL halaman sudah ada di
+  HTML awal, jadi `autoScroll: false`.
+- Wadah `.reading-content` memisahkan gambar chapter dari logo, ikon, dan pixel
+  tracker (`mc.yandex.ru`) yang ada di luar wadah.
+- Nomor halaman ada di atribut `id` (`image-0`, `image-1`, …) dan selalu
+  berurutan 0..n-1. **Nomor di nama file tidak bisa dipakai**: penomorannya
+  bergeser per chapter (chapter 210 mulai dari `2.jpeg`, chapter lain mulai dari
+  `3.jpeg`). Jadi `id` yang jadi acuan.
+- Nilai `src` mengandung **TAB dan baris baru** di depan (artefak template
+  situs), jadi wajib di-`trim()`. Tanpa trim, URL-nya tidak valid.
+- **Referer menentukan isi gambar.** Diuji langsung: tanpa Referer atau dengan
+  Referer halaman chapter → halaman komik asli (JPEG 720×10000, ~1,3 MB).
+  Dengan Referer dari domain lain → server menyajikan **gambar iklan**
+  (PNG 2172×724). Origin tidak berpengaruh, hanya Referer. Ini alasan penting
+  untuk tidak pernah mengambil gambar dengan Referer yang dikosongkan; jalur
+  halaman dan jalur background (DNR) sama-sama mengirim Referer yang benar.
+- Gambar tidak mengirim header CORS.
+- Kontennya webtoon (halaman sangat panjang, 720×10000) — penskalaan ditangani
+  pembuat PDF, bukan adapter.
 
 **Semua situs** — kalau struktur berubah total, `generic.js` biasanya tetap
 menemukan gambar lewat scan DOM, hanya mungkin urutannya kurang tepat.

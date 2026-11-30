@@ -22,9 +22,10 @@ automatically (Indonesian or English) via `_locales`.
 | Weeb Central (weebcentral.com) | `weebcentral` | `chapter-images` endpoint |
 | Mangapill (mangapill.com) | `mangapill` | `img.js-page[data-src]` + number from `alt` |
 | Mgeko (mgeko.cc) | `mgeko` | `img.mgr-page` + `/comic/<slug>/chapter-<n>/` path |
+| Manga Read (mangaread.org) | `mangaread` | `.reading-content` + `img[id="image-N"]` |
 | Other sites | `generic` | automatic DOM scan fallback |
 
-**Dedicated adapters** (the first ten) give precise results: page order and
+**Dedicated adapters** (the first eleven) give precise results: page order and
 count are guaranteed to match the source.
 
 **The generic adapter** handles every other site and tries four strategies in
@@ -268,6 +269,7 @@ chapter2pdf/
 │       ├── weebcentral.js     endpoint-based (chapter-images)
 │       ├── mangapill.js       img.js-page[data-src] + number from alt
 │       ├── mgeko.js           img.mgr-page + /comic/<slug>/chapter-<n>/ path
+│       ├── mangaread.js       .reading-content + img[id="image-N"]
 │       └── generic.js          fallback, registered last
 │
 ├── offscreen/                  where jsPDF & canvas run
@@ -662,6 +664,27 @@ scanning starts failing:
   another server). What is stable is the `/sv2/comic/<slug>/chapter-<n>/` path.
 - The CDN does not require a Referer (verified: 200 without one) and sends no
   CORS headers, so images are fetched through the background path.
+
+**Manga Read** — `content/adapters/mangaread.js`
+- WordPress + Madara theme, server-rendered: every page URL is already in the
+  initial HTML, so `autoScroll: false`.
+- The `.reading-content` container separates chapter images from the logo,
+  icons, and the `mc.yandex.ru` pixel tracker outside it.
+- Page numbers live in the `id` attribute (`image-0`, `image-1`, …) and are
+  always 0..n-1. **Filename numbering cannot be used**: it is offset per
+  chapter (chapter 210 starts at `2.jpeg`, others at `3.jpeg`). The `id` is the
+  source of truth.
+- `src` values contain **tabs and newlines** at the front (a template artifact),
+  so `trim()` is mandatory — without it the URL is invalid.
+- **The Referer decides what the image actually is.** Verified directly: with
+  no Referer or with the chapter page as Referer → the real comic page (JPEG
+  720×10000, ~1.3 MB). With a Referer from another domain → the server serves
+  an **advertisement image** (PNG 2172×724). Origin has no effect, only Referer
+  does. That is why images must never be fetched with a blanked Referer; both
+  the page path and the background DNR path send the correct one.
+- Images carry no CORS headers.
+- The content is webtoon-style (very tall pages, 720×10000) — scaling is handled
+  by the PDF builder, not the adapter.
 
 **All sites** — if the structure changes completely, `generic.js` will usually
 still find images via DOM scan, though the order may be less accurate.

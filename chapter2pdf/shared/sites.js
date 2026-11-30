@@ -21,6 +21,7 @@ export const CONTENT_FILES = [
   "content/adapters/weebcentral.js",
   "content/adapters/mangapill.js",
   "content/adapters/mgeko.js",
+  "content/adapters/mangaread.js",
   "content/adapters/generic.js",
   "content/main.js",
 ];
