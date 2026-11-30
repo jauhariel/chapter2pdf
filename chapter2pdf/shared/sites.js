@@ -18,6 +18,7 @@ export const CONTENT_FILES = [
   "content/adapters/voratoon.js",
   "content/adapters/kiryuu.js",
   "content/adapters/mangadex.js",
+  "content/adapters/weebcentral.js",
   "content/adapters/generic.js",
   "content/main.js",
 ];

@@ -19,9 +19,10 @@ automatically (Indonesian or English) via `_locales`.
 | VoraToon (voratoon.co / 13.voratoon.com) | `voratoon` | `img` under `/wp-content/img/` + number from `alt` |
 | Kiryuu (v7.kiryuu.to) | `kiryuu` | `[data-image-data]` container + number from filename |
 | MangaDex (mangadex.org) | `mangadex` | REST API `at-home/server` |
+| Weeb Central (weebcentral.com) | `weebcentral` | `chapter-images` endpoint |
 | Other sites | `generic` | automatic DOM scan fallback |
 
-**Dedicated adapters** (the first seven) give precise results: page order and
+**Dedicated adapters** (the first eight) give precise results: page order and
 count are guaranteed to match the source.
 
 **The generic adapter** handles every other site and tries four strategies in
@@ -262,6 +263,7 @@ chapter2pdf/
 │       ├── voratoon.js        /wp-content/img/ + number from alt
 │       ├── kiryuu.js          [data-image-data] container + filename number
 │       ├── mangadex.js        API-based (at-home/server)
+│       ├── weebcentral.js     endpoint-based (chapter-images)
 │       └── generic.js          fallback, registered last
 │
 ├── offscreen/                  where jsPDF & canvas run
@@ -584,6 +586,36 @@ scanning starts failing:
   echoes the caller's Origin, so fetching from the content script works. The
   background DNR path remains as a fallback.
 - at-home allows 40 requests/minute; the adapter uses 2 per scan.
+
+**Weeb Central** — `content/adapters/weebcentral.js`
+- The chapter page is empty when the initial HTML arrives:
+  `<section id="chapter-images">` is filled in later by Alpine.js. DOM scanning
+  is therefore useless here. The adapter calls the same endpoint the site
+  itself uses — **no scrolling or auto-next**, the whole page list arrives in
+  one response:
+  ```
+  GET https://weebcentral.com/chapters/{chapterId}/images
+      ?is_prev=False&current_page=1&reading_style=long_strip
+  ```
+- The response is an **HTML fragment**, not JSON, so it is parsed with
+  `DOMParser`.
+- `reading_style` **must be `long_strip`**. The `page` value (single-page
+  reading mode) returns 0 images — verified directly.
+- `current_page` does not truncate the list: 1, 5 and 15 all return the same
+  pages. It is still sent because that is what the site uses.
+- The `HX-Request` header is not needed.
+- **The CDN host varies per title** (`scans-hot.planeptune.us`,
+  `scans.lastation.us`, …), so it is never hardcoded. What is stable:
+  the `/manga/<Title>/` path, the `<chapter>-<page>.<ext>` filename, and
+  `alt="Page N"`. The adapter uses `alt` first and the filename as a fallback.
+- The image CDN sends **no CORS headers** and **does not require a Referer**.
+  Being CORS-less, a content-script fetch is rejected by the browser, so the
+  images are fetched through the background path (service worker + DNR). The
+  popup already tries the page path first and falls back to the background, so
+  no extra adapter configuration is needed.
+- Deleted chapters answer with a 307 to `/404`; `fetch` follows it, leaving the
+  final status at 200. The adapter checks the final URL so the message is
+  clear instead of "0 pages".
 
 **All sites** — if the structure changes completely, `generic.js` will usually
 still find images via DOM scan, though the order may be less accurate.

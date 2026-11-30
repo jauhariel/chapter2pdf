@@ -16,9 +16,10 @@ Situs yang didukung saat ini:
 | VoraToon (voratoon.co / 13.voratoon.com) | `voratoon` | `img` path `/wp-content/img/` + nomor dari `alt` |
 | Kiryuu (v7.kiryuu.to) | `kiryuu` | wadah `[data-image-data]` + nomor dari nama file |
 | MangaDex (mangadex.org) | `mangadex` | REST API `at-home/server` |
+| Weeb Central (weebcentral.com) | `weebcentral` | endpoint `chapter-images` |
 | Situs lain | `generic` | fallback otomatis (scan DOM) |
 
-**Adapter khusus** (tujuh situs pertama) memberi hasil presisi: urutan dan
+**Adapter khusus** (delapan situs pertama) memberi hasil presisi: urutan dan
 jumlah halaman dijamin sesuai sumbernya.
 
 **Adapter umum** (`generic`) berlaku untuk semua situs lain dan mencoba empat
@@ -256,6 +257,7 @@ chapter2pdf/
 │       ├── voratoon.js        img /wp-content/img/ + nomor dari alt
 │       ├── kiryuu.js          wadah [data-image-data] + nomor file
 │       ├── mangadex.js        berbasis API (at-home/server)
+│       ├── weebcentral.js     berbasis endpoint (chapter-images)
 │       └── generic.js          fallback, didaftarkan paling akhir
 │
 ├── offscreen/                  tempat jsPDF & canvas berjalan
@@ -539,6 +541,34 @@ scan mulai gagal:
   menggemakan Origin pemanggil, jadi fetch dari content script berhasil.
   Jalur background (DNR) tetap tersedia sebagai cadangan.
 - Batas at-home 40 permintaan/menit; adapter hanya memakai 2 per scan.
+
+**Weeb Central** — `content/adapters/weebcentral.js`
+- Halaman chapter kosong saat HTML awal diterima: `<section id="chapter-images">`
+  diisi belakangan oleh Alpine.js. Scan DOM karena itu tidak bisa dipakai.
+  Adapter memanggil endpoint yang sama dengan yang dipakai situsnya — **tanpa
+  scroll atau auto-next**, seluruh halaman datang dalam satu respons:
+  ```
+  GET https://weebcentral.com/chapters/{chapterId}/images
+      ?is_prev=False&current_page=1&reading_style=long_strip
+  ```
+- Responsnya **fragmen HTML**, bukan JSON, jadi di-parse lewat `DOMParser`.
+- `reading_style` **wajib `long_strip`**. Nilai `page` (mode baca satu halaman)
+  mengembalikan 0 gambar — diuji langsung.
+- `current_page` tidak memotong daftar: 1, 5, dan 15 menghasilkan daftar yang
+  sama. Tetap dikirim karena itu yang dipakai situsnya.
+- Header `HX-Request` tidak diperlukan.
+- **Host CDN berbeda antar judul** (`scans-hot.planeptune.us`,
+  `scans.lastation.us`, …), jadi host tidak di-hardcode. Yang stabil:
+  path `/manga/<Judul>/`, nama file `<chapter>-<halaman>.<ext>`, dan
+  `alt="Page N"`. Adapter memakai `alt` lebih dulu, nama file sebagai cadangan.
+- CDN gambar **tidak mengirim header CORS** dan **tidak mewajibkan Referer**.
+  Karena tanpa CORS, fetch dari content script ditolak browser; gambarnya
+  diambil lewat jalur background (service worker + DNR). Popup sudah mencoba
+  jalur halaman lebih dulu lalu jatuh ke background, jadi tidak ada konfigurasi
+  tambahan di adapter.
+- Chapter yang sudah dihapus dijawab dengan 307 ke `/404`; `fetch` mengikuti
+  redirect itu sehingga status akhirnya tetap 200. Adapter memeriksa URL akhir
+  supaya pesannya jelas, bukan "0 halaman".
 
 **Semua situs** — kalau struktur berubah total, `generic.js` biasanya tetap
 menemukan gambar lewat scan DOM, hanya mungkin urutannya kurang tepat.
