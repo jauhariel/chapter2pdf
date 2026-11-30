@@ -18,9 +18,10 @@ Situs yang didukung saat ini:
 | MangaDex (mangadex.org) | `mangadex` | REST API `at-home/server` |
 | Weeb Central (weebcentral.com) | `weebcentral` | endpoint `chapter-images` |
 | Mangapill (mangapill.com) | `mangapill` | `img.js-page[data-src]` + nomor dari `alt` |
+| Mgeko (mgeko.cc) | `mgeko` | `img.mgr-page` + path `/comic/<slug>/chapter-<n>/` |
 | Situs lain | `generic` | fallback otomatis (scan DOM) |
 
-**Adapter khusus** (sembilan situs pertama) memberi hasil presisi: urutan dan
+**Adapter khusus** (sepuluh situs pertama) memberi hasil presisi: urutan dan
 jumlah halaman dijamin sesuai sumbernya.
 
 **Adapter umum** (`generic`) berlaku untuk semua situs lain dan mencoba empat
@@ -260,6 +261,7 @@ chapter2pdf/
 │       ├── mangadex.js        berbasis API (at-home/server)
 │       ├── weebcentral.js     berbasis endpoint (chapter-images)
 │       ├── mangapill.js       img.js-page[data-src] + nomor dari alt
+│       ├── mgeko.js           img.mgr-page + path /comic/<slug>/chapter-<n>/
 │       └── generic.js          fallback, didaftarkan paling akhir
 │
 ├── offscreen/                  tempat jsPDF & canvas berjalan
@@ -592,6 +594,26 @@ scan mulai gagal:
 - Sebagian halaman memang nyaris kosong: file tetap JPEG valid dengan dimensi
   benar (784×1145) walau ukurannya di bawah 2 KB. Jangan membuang gambar
   berdasarkan ukuran file.
+
+**Mgeko** — `content/adapters/mgeko.js`
+- Server-rendered: seluruh URL halaman sudah ada di HTML awal, jadi
+  `autoScroll: false`. `IntersectionObserver` yang ada di halaman hanya dipakai
+  untuk memuat komentar, bukan gambar.
+- Dua hal yang harus ditangani bersamaan:
+  - **Nomor di nama file mulai dari 0** (`0.jpg` = halaman pertama), sedangkan
+    nomor di `alt` mulai dari 1 ("… page 1"). Dua sumber ini beda basis;
+    mengurutkan dengan nomor file akan menggeser seluruh urutan. Adapter
+    memakai nomor dari `alt`, dan kalau `alt` tidak ada memakai nomor file + 1.
+  - **Elemen `mgr-page` terakhir adalah gambar kredit situs**
+    (`/credits-mgeko.png`, `alt="Mgeko credits"`) yang muncul di setiap
+    chapter. Tanpa penyaringan, gambar ini masuk PDF sebagai halaman terakhir.
+- Filter utama: hanya terima URL ber-path
+  `/comic/<slug>/chapter-<n>/<angka>.<ext>`. Ini sekaligus membuang logo,
+  placeholder `loading_api.svg`, dan gambar kredit.
+- Host CDN tidak di-hardcode (`imgsrv5.com`; situs sejenis kadang memakai
+  server lain). Yang stabil adalah path `/sv2/comic/<slug>/chapter-<n>/`.
+- CDN tidak mewajibkan Referer (diuji: 200 tanpa Referer) dan tidak mengirim
+  header CORS, jadi gambar diambil lewat jalur background.
 
 **Semua situs** — kalau struktur berubah total, `generic.js` biasanya tetap
 menemukan gambar lewat scan DOM, hanya mungkin urutannya kurang tepat.

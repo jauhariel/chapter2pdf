@@ -21,9 +21,10 @@ automatically (Indonesian or English) via `_locales`.
 | MangaDex (mangadex.org) | `mangadex` | REST API `at-home/server` |
 | Weeb Central (weebcentral.com) | `weebcentral` | `chapter-images` endpoint |
 | Mangapill (mangapill.com) | `mangapill` | `img.js-page[data-src]` + number from `alt` |
+| Mgeko (mgeko.cc) | `mgeko` | `img.mgr-page` + `/comic/<slug>/chapter-<n>/` path |
 | Other sites | `generic` | automatic DOM scan fallback |
 
-**Dedicated adapters** (the first nine) give precise results: page order and
+**Dedicated adapters** (the first ten) give precise results: page order and
 count are guaranteed to match the source.
 
 **The generic adapter** handles every other site and tries four strategies in
@@ -266,6 +267,7 @@ chapter2pdf/
 │       ├── mangadex.js        API-based (at-home/server)
 │       ├── weebcentral.js     endpoint-based (chapter-images)
 │       ├── mangapill.js       img.js-page[data-src] + number from alt
+│       ├── mgeko.js           img.mgr-page + /comic/<slug>/chapter-<n>/ path
 │       └── generic.js          fallback, registered last
 │
 ├── offscreen/                  where jsPDF & canvas run
@@ -640,6 +642,26 @@ scanning starts failing:
 - Some pages are genuinely almost blank: the file is still a valid JPEG with
   correct dimensions (784×1145) even when it is under 2 KB. Do not discard
   images based on file size.
+
+**Mgeko** — `content/adapters/mgeko.js`
+- Server-rendered: every page URL is already in the initial HTML, so
+  `autoScroll: false`. The `IntersectionObserver` on the page only loads
+  comments, not images.
+- Two things must be handled together:
+  - **Filename numbering starts at 0** (`0.jpg` is the first page), while the
+    `alt` numbering starts at 1 ("… page 1"). The two sources use different
+    bases, so sorting by filename shifts the whole order. The adapter uses the
+    `alt` number, falling back to filename number + 1.
+  - **The last `mgr-page` element is the site's credit image**
+    (`/credits-mgeko.png`, `alt="Mgeko credits"`), present in every chapter.
+    Without filtering it would end up as the last page of the PDF.
+- Main filter: accept only URLs whose path is
+  `/comic/<slug>/chapter-<n>/<number>.<ext>`. That also drops the logo, the
+  `loading_api.svg` placeholder, and the credit image.
+- The CDN host is not hardcoded (`imgsrv5.com`; related sites sometimes use
+  another server). What is stable is the `/sv2/comic/<slug>/chapter-<n>/` path.
+- The CDN does not require a Referer (verified: 200 without one) and sends no
+  CORS headers, so images are fetched through the background path.
 
 **All sites** — if the structure changes completely, `generic.js` will usually
 still find images via DOM scan, though the order may be less accurate.

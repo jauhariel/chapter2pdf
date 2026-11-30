@@ -30,6 +30,7 @@ what the site reports:
 | **MangaDex** (mangadex.org) | the site's own `at-home/server` API | 12/12, 20/20 pages |
 | **Weeb Central** (weebcentral.com) | the site's own `chapter-images` endpoint | 15/15, 17/17, 24/24 pages |
 | **Mangapill** (mangapill.com) | `img.js-page[data-src]` + page number from `alt` | 15/15, 38/38 pages |
+| **Mgeko** (mgeko.cc) | `img.mgr-page` + `/comic/<slug>/chapter-<n>/` path | 96/96, 114/114 pages |
 | **Doujindesu** | `ts_reader` reader config | accurate |
 
 Sites without a dedicated adapter **still work** through the generic adapter:
@@ -154,6 +155,7 @@ di situs:
 | **MangaDex** (mangadex.org) | API resmi `at-home/server` | 12/12, 20/20 halaman |
 | **Weeb Central** (weebcentral.com) | endpoint `chapter-images` situs | 15/15, 17/17, 24/24 halaman |
 | **Mangapill** (mangapill.com) | `img.js-page[data-src]` + nomor dari `alt` | 15/15, 38/38 halaman |
+| **Mgeko** (mgeko.cc) | `img.mgr-page` + path `/comic/<slug>/chapter-<n>/` | 96/96, 114/114 halaman |
 | **Doujindesu** | config pembaca `ts_reader` | akurat |
 
 Situs yang belum punya adapter **tetap bisa dipakai** lewat adapter umum:

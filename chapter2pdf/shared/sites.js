@@ -20,6 +20,7 @@ export const CONTENT_FILES = [
   "content/adapters/mangadex.js",
   "content/adapters/weebcentral.js",
   "content/adapters/mangapill.js",
+  "content/adapters/mgeko.js",
   "content/adapters/generic.js",
   "content/main.js",
 ];
